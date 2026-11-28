@@ -1,0 +1,44 @@
+# Local tools and SDKs
+.toolchain/
+toolchain/
+tools/
+sdk/
+android-sdk/
+jdk/
+downloads/
+
+# Android and Gradle output
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+**/local.properties
+*.apk
+*.aab
+*.ap_
+*.hprof
+
+# Local release signing
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Dependency caches and local preview output
+node_modules/
+.npm/
+coverage/
+*.log
+*.tmp
+*.zip
+*.tar.gz
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
