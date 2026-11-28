@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -35,6 +37,8 @@ public final class MainActivity extends Activity {
     private static final int OPEN_FILE = 101;
     private static final int SAVE_FILE = 102;
     private static final int MAX_EXPORT_BYTES = 5 * 1024 * 1024;
+    private static final String PREFERENCES = "melodiary_settings";
+    private static final String ORIENTATION_PREFERENCE = "orientationPreference";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
@@ -44,6 +48,8 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        applyOrientation(getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                .getString(ORIENTATION_PREFERENCE, "auto"));
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(247, 248, 244));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -109,6 +115,31 @@ public final class MainActivity extends Activity {
         if (hasFocus) enterFullscreen();
     }
 
+    @Override public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Retain the existing WebView, score, undo history and playback on rotation.
+        // Responsive HTML receives the viewport resize without reloading the document.
+        enterFullscreen();
+    }
+
+    private static String normalizeOrientation(String mode) {
+        return "portrait".equals(mode) || "landscape".equals(mode) ? mode : "auto";
+    }
+
+    private void applyOrientation(String mode) {
+        switch (normalizeOrientation(mode)) {
+            case "portrait":
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                break;
+            case "landscape":
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                break;
+            default:
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                break;
+        }
+    }
+
     @Override protected void onSaveInstanceState(Bundle outState) {
         webView.saveState(outState);
         super.onSaveInstanceState(outState);
@@ -170,6 +201,18 @@ public final class MainActivity extends Activity {
     }
 
     private final class FileBridge {
+        @JavascriptInterface public String getOrientation() {
+            return normalizeOrientation(getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                    .getString(ORIENTATION_PREFERENCE, "auto"));
+        }
+
+        @JavascriptInterface public void setOrientation(String mode) {
+            final String preference = normalizeOrientation(mode);
+            getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                    .putString(ORIENTATION_PREFERENCE, preference).apply();
+            runOnUiThread(() -> applyOrientation(preference));
+        }
+
         @JavascriptInterface public void saveFile(String filename, String json) {
             if (json == null) return;
             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);

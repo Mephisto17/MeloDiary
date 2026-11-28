@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {renderScore,hitTest,eventPosition,notesInRect,toolGlyph,SCORE_LAYOUT} from '../web/score.mjs';
+import {renderScore,hitTest,eventPosition,measureGeometry,notesInRect,toolGlyph,SCORE_LAYOUT} from '../web/score.mjs';
+import {ENGRAVING_CLEFS,BRAVURA_STAFF_SPACE} from '../web/assets/engraving/clefs.mjs';
+import {readFile} from 'node:fs/promises';
 const blank=(overrides={})=>({title:'Test',subtitle:'',tempo:96,beats:4,beatUnit:4,staffCount:2,measureCount:4,events:[],...overrides});
 const note=(overrides={})=>({id:'n1',type:'note',staff:0,measure:0,beat:0,pitch:28,duration:4,dots:0,tuplet:1,grace:false,small:false,...overrides});
 
@@ -130,4 +132,58 @@ test('box selection uses actual noteheads rather than stems or a broad event reg
   assert.deepEqual(notesInRect(s,{x1:p.x+4,y1:p.y-30,x2:p.x+8,y2:p.y-20}),[],'stem alone is not box selected');
   assert.deepEqual(notesInRect(s,{x1:p.x+6.1,y1:p.y+4.3,x2:p.x+7,y2:p.y+5}),[],'box outside the rotated ellipse is not selected');
   assert.deepEqual(notesInRect(s,{x1:NaN,y1:0,x2:100,y2:200}),[]);
+});
+
+test('professional clefs use the pinned Bravura outline at G4 and F3 staff-line anchors',async()=>{
+  const s=blank(),svg=renderScore(s);
+  assert.equal(BRAVURA_STAFF_SPACE,250);
+  assert.match(svg,/data-engraving-clef="treble" transform="translate\([^)]* 184\) scale\(0\.048 -0\.048\)"/);
+  assert.match(svg,/data-engraving-clef="bass" transform="translate\([^)]* 286\) scale\(0\.048 -0\.048\)"/);
+  assert.ok(svg.includes(ENGRAVING_CLEFS.gClef.path));
+  assert.ok(svg.includes(ENGRAVING_CLEFS.fClef.path));
+  assert.ok(toolGlyph('symbol','treble').includes(ENGRAVING_CLEFS.gClef.path));
+  assert.ok(toolGlyph('symbol','bass').includes(ENGRAVING_CLEFS.fClef.path));
+  const source=JSON.parse(await readFile(new URL('../web/assets/engraving/provenance.json',import.meta.url),'utf8'));
+  assert.equal(source.repository,'steinbergmedia/bravura');
+  assert.equal(source.fontSha256,'cdf0f893ee1fdb64b7f6713d71ee0dcfc349c0ac01429a8e451b01a9e79f5f3b');
+  const license=await readFile(new URL('../web/assets/engraving/OFL.txt',import.meta.url),'utf8');
+  assert.match(license,/SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.match(license,/Steinberg Media Technologies GmbH/);
+});
+
+test('pickup uses a narrow first bar and full-capacity following bars without changing later systems',()=>{
+  const s=blank({pickupBeats:1,measureCount:8}),normal=blank({measureCount:8});
+  const first=measureGeometry(s,0),next=measureGeometry(s,1),fourth=measureGeometry(s,3);
+  assert.equal(first.capacity,1);assert.equal(next.capacity,4);
+  assert.ok(first.width<next.width);
+  assert.equal(first.right,next.left);
+  assert.ok(Math.abs(fourth.right-1062)<1e-9);
+  assert.deepEqual(measureGeometry(s,4),measureGeometry(normal,4));
+  const svg=renderScore(s);
+  assert.match(svg,/>弱起<\/text>/);
+  assert.match(svg,/data-measure="0" data-measure-number="0"/);
+  assert.match(svg,/data-measure="1" data-measure-number="1"/);
+  assert.match(svg,/>4<\/text>/);
+});
+
+test('pickup insertion coordinates and box selection agree at eighth-beat resolution in both layouts',()=>{
+  for(const compact of [false,true])for(const pickupBeats of [.125,.375,1,1.5,3.875]){
+    const beat=Math.max(0,pickupBeats-.125),e=note({id:'pickup',beat,pitch:32});
+    const s=blank({pickupBeats,compact,measureCount:8,events:[e,note({id:'complete',measure:1,beat:3.5,pitch:34}),note({id:'later',staff:1,measure:4,beat:2,pitch:21})]});
+    for(const event of s.events){
+      const p=eventPosition(s,event);
+      assert.deepEqual(hitTest(s,p.x,p.y),{staff:event.staff,measure:event.measure,beat:event.beat,pitch:event.pitch});
+      assert.deepEqual(notesInRect(s,{x1:p.x-2,y1:p.y-2,x2:p.x+2,y2:p.y+2}),[event.id]);
+    }
+  }
+});
+
+test('pickup eighth-note beams respect the incomplete beat at the beginning of 4/4',()=>{
+  const events=[0,.5,1].map((beat,i)=>note({id:`pickup-${i}`,beat,pitch:32,duration:8}));
+  const s=blank({pickupBeats:1.5,events});
+  const a=eventPosition(s,events[1]),b=eventPosition(s,events[2]);
+  const primary=[...renderScore(s).matchAll(/<g fill="#243332"><path d="M([\d.]+) [\d.]+H([\d.]+)v4\.3H/g)];
+  assert.equal(primary.length,1);
+  assert.ok(Math.abs(+primary[0][1]-(a.x+6))<.02);
+  assert.ok(Math.abs(+primary[0][2]-(b.x+6))<.02);
 });

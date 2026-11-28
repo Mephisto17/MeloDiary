@@ -1,4 +1,4 @@
-import {eventLength,measureLength,validateScore} from './model.mjs';
+import {eventLength,measureCapacity,validateScore} from './model.mjs';
 
 const EPSILON=1e-6;
 const MAX_PERFORMED_MEASURES=4096;
@@ -109,8 +109,12 @@ function pedalIntervals(markers,scoreDuration){
 export function compilePlayback(rawScore,{defaultVelocity=80}={}){
   if(!validVelocity(defaultVelocity))throw Error('默认力度必须是 1 到 127 的整数。');
   const score=validateScore({...rawScore,tempo:rawScore?.tempo??96});
-  const secondsPerBeat=60/score.tempo,capacity=measureLength(score);
-  const order=expandMeasures(score),scoreDuration=order.length*capacity*secondsPerBeat;
+  const secondsPerBeat=60/score.tempo,order=expandMeasures(score);
+  let performedBeats=0;
+  const measureStarts=order.map(measure=>{
+    const start=performedBeats;performedBeats+=measureCapacity(score,measure);return start;
+  });
+  const scoreDuration=performedBeats*secondsPerBeat;
   const eventsByMeasure=Array.from({length:score.measureCount},()=>[]);
   score.events.forEach((e,index)=>{
     if(e.type==='note'&&e.velocity!==undefined&&!validVelocity(e.velocity))throw Error('音符力度必须是 1 到 127 的整数。');
@@ -123,7 +127,7 @@ export function compilePlayback(rawScore,{defaultVelocity=80}={}){
     const measure=order[occurrence],accidentals=new Map(),octaves=new Map();
     for(const item of eventsByMeasure[measure]){
       if(++performedEvents>MAX_PERFORMED_EVENTS)throw Error('反复结构过于复杂，展开后的乐谱元素过多。');
-      const e=item.event,performanceBeat=occurrence*capacity+e.beat,start=performanceBeat*secondsPerBeat;
+      const e=item.event,performanceBeat=measureStarts[occurrence]+e.beat,start=performanceBeat*secondsPerBeat;
       if(e.type==='text'){
         const mark=e.text.trim().toLowerCase();
         if(Object.hasOwn(DYNAMIC_VELOCITIES,mark))dynamics[e.staff]=DYNAMIC_VELOCITIES[mark];

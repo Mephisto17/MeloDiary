@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createScore,insertEvent,eventLength,validateScore,removeEvent,sampleScore,nextPosition} from '../web/model.mjs';
+import {createScore,insertEvent,eventLength,validateScore,removeEvent,sampleScore,nextPosition,measureLength,measureCapacity,measureStart} from '../web/model.mjs';
 
 const note=(id,overrides={})=>({id,type:'note',staff:0,measure:0,beat:0,duration:4,dots:0,pitch:32,accidental:null,tuplet:1,grace:false,small:false,...overrides});
 const linkedScore=(kind='tie')=>createScore('连线',{events:[note('a',{endId:'b',linkType:kind}),note('b',{beat:1})]});
@@ -152,4 +152,82 @@ test('tone and master-volume settings validate and round trip without coercing s
   }
   for(const pianoTone of ['',null,'grand',3])assert.throws(()=>validateScore(createScore('音色',{pianoTone})),/音色/);
   for(const masterVolume of [-.01,1.01,NaN,Infinity,null,'0.5'])assert.throws(()=>validateScore(createScore('音量',{masterVolume})),/音量/);
+});
+
+test('optional pickup defaults to zero and legacy schema-1 bars keep their original starts',()=>{
+  assert.equal(createScore().pickupBeats,0);
+  const legacy=sampleScore();delete legacy.pickupBeats;
+  const reopened=validateScore(JSON.parse(JSON.stringify(legacy)));
+  assert.equal(reopened.version,1);assert.equal(reopened.pickupBeats,0);
+  assert.equal(measureLength(reopened),4);
+  assert.deepEqual([0,1,2,3].map(m=>measureCapacity(reopened,m)),[4,4,4,4]);
+  assert.deepEqual([0,1,2,3].map(m=>measureStart(reopened,m)),[0,4,8,12]);
+});
+
+test('pickup accepts 32nd-note increments and changes only the shared first-bar capacity',()=>{
+  for(let steps=1;steps<32;steps++){
+    const pickupBeats=steps/8,s=validateScore(createScore('弱起',{pickupBeats}));
+    assert.equal(s.pickupBeats,pickupBeats);assert.equal(measureLength(s),4);
+    assert.deepEqual([0,1,2].map(m=>measureCapacity(s,m)),[pickupBeats,4,4]);
+    assert.deepEqual([0,1,2,3].map(m=>measureStart(s,m)),[0,pickupBeats,pickupBeats+4,pickupBeats+8]);
+  }
+  assert.doesNotThrow(()=>validateScore(createScore('短拍号',{beats:1,beatUnit:8,pickupBeats:.375})));
+  assert.doesNotThrow(()=>validateScore(createScore('长拍号',{beats:12,beatUnit:2,pickupBeats:23.875})));
+});
+
+test('pickup rejects non-grid, full-bar, negative, nonnumeric and nonfinite values',()=>{
+  for(const pickupBeats of [-1,-.125,.0625,.2,4,4.125,NaN,Infinity,null,'1',true,{},[]]){
+    assert.throws(()=>validateScore(createScore('非法弱起',{pickupBeats})),/弱起/);
+  }
+  assert.doesNotThrow(()=>validateScore(createScore('完整小节',{pickupBeats:0})));
+  assert.throws(()=>validateScore(createScore('短拍号',{beats:1,beatUnit:8,pickupBeats:.5})),/弱起/);
+});
+
+test('pickup entries fill each staff independently and collisions spill into a full regular bar',()=>{
+  const s=createScore('双谱表弱起',{pickupBeats:.5,measureCount:1});
+  const right=insertEvent(s,{staff:0,measure:0,beat:0,duration:8}).event;
+  const left=insertEvent(s,{staff:1,measure:0,beat:0,duration:8}).event;
+  const next=insertEvent(s,{staff:0,measure:0,beat:0,duration:8}).event;
+  assert.deepEqual([right.measure,right.beat,left.measure,left.beat,next.measure,next.beat],[0,0,0,0,1,0]);
+  assert.equal(s.measureCount,2);assert.equal(s.events.length,3);
+  assert.equal(nextPosition(s,0,0).beat,.5);
+  assert.doesNotThrow(()=>validateScore(JSON.parse(JSON.stringify(s))));
+});
+
+test('notes longer than the pickup move intact to a regular bar, but nominal oversize fails without mutation',()=>{
+  const s=createScore('长音符',{pickupBeats:.5});
+  const result=insertEvent(s,{staff:0,measure:0,beat:0,duration:1});
+  assert.equal(result.error,undefined);
+  assert.deepEqual([result.event.measure,result.event.beat,eventLength(result.event)],[1,0,4]);
+  assert.doesNotThrow(()=>validateScore(s));
+  const shortMeter=createScore('三拍',{beats:3,pickupBeats:.5}),before=JSON.stringify(shortMeter);
+  assert.match(insertEvent(shortMeter,{staff:0,measure:0,beat:0,duration:1}).error,/超过一小节/);
+  assert.equal(JSON.stringify(shortMeter),before);
+});
+
+test('dotted overflow and zero-length annotations use the actual pickup boundary',()=>{
+  const s=createScore('附点弱起',{pickupBeats:1.5,events:[note('held')]});
+  const dotted=insertEvent(s,{staff:0,measure:0,beat:1,duration:8,dots:1});
+  assert.deepEqual([dotted.event.measure,dotted.event.beat],[1,0]);
+  assert.deepEqual([s.events[0].measure,s.events[0].beat],[0,0]);
+  for(const input of [{type:'note',grace:true},{type:'text',text:'dolce'},{type:'symbol',symbol:'pedal'}]){
+    const bar=createScore('弱起边界',{pickupBeats:.5});
+    const result=insertEvent(bar,{staff:0,measure:0,beat:.5,...input});
+    assert.deepEqual([result.event.measure,result.event.beat],[1,0]);
+    assert.doesNotThrow(()=>validateScore(bar));
+  }
+});
+
+test('imports enforce pickup event ranges and note lengths on every staff',()=>{
+  for(const staff of [0,1])for(const event of [note('long',{staff}),note('edge',{staff,beat:.5,duration:8}),{id:'text',type:'text',staff,measure:0,beat:.5,text:'p'}]){
+    assert.throws(()=>validateScore(createScore('越界',{pickupBeats:.5,events:[event]})));
+  }
+  const s=createScore('有效弱起',{pickupBeats:.125,events:[note('short',{duration:32}),note('regular',{staff:1,measure:1,duration:1})]});
+  assert.equal(validateScore(JSON.parse(JSON.stringify(s))).pickupBeats,.125);
+});
+
+test('tie validation measures adjacency across the short pickup rather than the nominal meter',()=>{
+  const s=createScore('弱起延音',{pickupBeats:.5,events:[note('a',{duration:8,endId:'b',linkType:'tie'}),note('b',{measure:1})]});
+  assert.doesNotThrow(()=>validateScore(JSON.parse(JSON.stringify(s))));
+  s.events[1].beat=.5;assert.throws(()=>validateScore(s),/延音线/);
 });

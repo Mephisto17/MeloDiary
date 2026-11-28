@@ -1,4 +1,6 @@
 /** Offline SVG engraving. Coordinates and pitches are independent of screen pixels. */
+import {measureCapacity,measureLength} from './model.mjs';
+import {ENGRAVING_CLEFS,BRAVURA_STAFF_SPACE} from './assets/engraving/clefs.mjs';
 export const SCORE_LAYOUT = Object.freeze({width:1100,left:112,right:38,top:148,lineGap:12,staffGap:126,systemPadding:80,bottomPadding:148,measuresPerSystem:4});
 export const COMPACT_SCORE_LAYOUT = Object.freeze({...SCORE_LAYOUT,top:84,staffGap:100,systemPadding:54,bottomPadding:90});
 export const getScoreLayout=score=>score.compact===true?COMPACT_SCORE_LAYOUT:SCORE_LAYOUT;
@@ -8,14 +10,23 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const num=n=>Math.round(n*100)/100;
 const line=(x1,y1,x2,y2,extra='')=>`<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" ${extra}/>`;
 const length=e=>!['note','rest'].includes(e.type)||e.grace?0:(4/e.duration)*(e.dots?1.5:1)*(e.tuplet>1?(e.tuplet===3?2:4)/e.tuplet:1);
-const capacity=s=>(s.beats||4)*4/(s.beatUnit||4);
+const capacity=(s,m=0)=>measureCapacity(s,m);
 const staffCount=s=>clamp(s.staffCount||2,1,6);
 const systemHeight=s=>staffCount(s)*getScoreLayout(s).staffGap+getScoreLayout(s).systemPadding;
 const count=s=>Math.max(1,s.measureCount||4);
-const measureWidth=()=> (SCORE_LAYOUT.width-SCORE_LAYOUT.left-SCORE_LAYOUT.right)/SCORE_LAYOUT.measuresPerSystem;
-const start=m=>SCORE_LAYOUT.left+(m%4)*measureWidth();
+const standardWidth=(SCORE_LAYOUT.width-SCORE_LAYOUT.left-SCORE_LAYOUT.right)/SCORE_LAYOUT.measuresPerSystem;
+/** All drawing, hit testing and box selection share the same pickup bar geometry. */
+export function measureGeometry(score,measure){
+  const column=measure%4,hasPickup=score.pickupBeats>0,first=hasPickup?standardWidth*Math.max(.5,capacity(score,0)/measureLength(score)):standardWidth;
+  const regular=hasPickup?(standardWidth*4-first)/3:standardWidth;
+  const width=measure<4?(column===0?first:regular):standardWidth;
+  const left=SCORE_LAYOUT.left+(measure<4?(column===0?0:first+(column-1)*regular):column*standardWidth);
+  return {left,width,right:left+width,capacity:capacity(score,measure)};
+}
+const measureWidth=(s,m)=>measureGeometry(s,m).width;
+const start=(s,m)=>measureGeometry(s,m).left;
 const staffTop=(s,staff,m)=>getScoreLayout(s).top+Math.floor(m/4)*systemHeight(s)+staff*getScoreLayout(s).staffGap;
-const eventX=(s,e)=>start(e.measure)+28+(e.beat/capacity(s))*(measureWidth()-48)-(e.grace?16:0);
+const eventX=(s,e)=>start(s,e.measure)+28+(e.beat/capacity(s,e.measure))*(measureWidth(s,e.measure)-48)-(e.grace?16:0);
 const eventOrder=(a,b)=>a.measure-b.measure||a.beat-b.beat;
 const CLEF_INDEX=Symbol('engraving-clef-index');
 function clefIndex(score) {
@@ -81,11 +92,11 @@ function eventBounds(score,e) {
   }
   if(e.symbol==='pedal')return {x:x-10,y:top+(score.compact?64:76),width:48,height:24};
   if(e.symbol==='pedalUp')return {x:x-10,y:top+(score.compact?65:79),width:20,height:20};
-  if(e.symbol==='ottavaUp')return {x:x-6,y:top-43,width:Math.max(36,Math.min(start(e.measure)+measureWidth()-12,x+122)-x+10),height:27};
-  if(e.symbol==='ottavaDown')return {x:x-6,y:top+(score.compact?52:58),width:Math.max(36,Math.min(start(e.measure)+measureWidth()-12,x+122)-x+10),height:29};
-  if(e.symbol==='repeatStart')return {x:start(e.measure)-5,y:top-4,width:26,height:56};
-  if(e.symbol==='repeatEnd')return {x:start(e.measure)+measureWidth()-20,y:top-4,width:25,height:56};
-  if(['doubleBar','finalBar'].includes(e.symbol))return {x:start(e.measure)+measureWidth()-9,y:top-4,width:16,height:56};
+  if(e.symbol==='ottavaUp')return {x:x-6,y:top-43,width:Math.max(36,Math.min(start(score,e.measure)+measureWidth(score,e.measure)-12,x+122)-x+10),height:27};
+  if(e.symbol==='ottavaDown')return {x:x-6,y:top+(score.compact?52:58),width:Math.max(36,Math.min(start(score,e.measure)+measureWidth(score,e.measure)-12,x+122)-x+10),height:29};
+  if(e.symbol==='repeatStart')return {x:start(score,e.measure)-5,y:top-4,width:26,height:56};
+  if(e.symbol==='repeatEnd')return {x:start(score,e.measure)+measureWidth(score,e.measure)-20,y:top-4,width:25,height:56};
+  if(['doubleBar','finalBar'].includes(e.symbol))return {x:start(score,e.measure)+measureWidth(score,e.measure)-9,y:top-4,width:16,height:56};
   if(['treble','bass'].includes(e.symbol))return {x:x-14,y:top-9,width:35,height:77};
   return {x:x-12,y:top+60,width:45,height:24};
 }
@@ -100,18 +111,19 @@ export function hitTest(score,x,y) {
   const staff=clamp(Math.round((relative-24)/layout.staffGap),0,staffCount(score)-1);
   const top=first+system*sh+staff*layout.staffGap;
   if(y<top-34||y>top+82)return null;
-  const column=clamp(Math.floor((x-SCORE_LAYOUT.left)/measureWidth()),0,3);
+  const column=[0,1,2,3].find(col=>x<=measureGeometry(score,system*4+col).right)??3;
   const measure=system*4+column;
   if(measure>=count(score))return null;
-  const rawBeat=((x-start(measure)-28)/(measureWidth()-48))*capacity(score);
-  const beat=clamp(Math.round(rawBeat*4)/4,0,Math.max(0,capacity(score)-0.25));
+  const rawBeat=((x-start(score,measure)-28)/(measureWidth(score,measure)-48))*capacity(score,measure);
+  const beat=clamp(Math.round(rawBeat*8)/8,0,Math.max(0,capacity(score,measure)-.125));
   const pitch=clamp(topPitch(clefAt(score,staff,measure,beat))-Math.round((y-top)/6),7,56);
   return {staff,measure,beat,pitch};
 }
 
 function clefGlyph(clef,x,top,scale=1) {
-  if(clef==='bass')return `<g transform="translate(${num(x)},${num(top+12)}) scale(${scale})" fill="currentColor"><path d="M-9-3C-10-14 9-19 11-5C13 9-1 23-14 29C-3 21 5 10 4-1C4-9-3-10-6-5C1-7 3 3-3 5C-8 7-12 1-9-3Z"/><circle cx="18" cy="-5" r="2.4"/><circle cx="18" cy="7" r="2.4"/></g>`;
-  return `<g transform="translate(${num(x+3)},${num(top+36)}) scale(${num(.68*scale)})" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10-48C5-62 8-76 14-77C23-72 15-54 6-44C-4-33-18-23-17-9C-17 6-5 17 8 14C26 11 26-10 14-16C4-22-8-14-9-5C-10 4-4 9 2 9" stroke-width="4.2"/><path d="M13-65L22 34C24 49 3 51 0 38C-1 30 9 27 13 34" stroke-width="2.8"/><circle cx="6" cy="37" r="5" fill="currentColor" stroke="none"/></g>`;
+  const glyph=ENGRAVING_CLEFS[clef==='bass'?'fClef':'gClef'],factor=12/BRAVURA_STAFF_SPACE*scale;
+  const left=x-(glyph.bounds[0]+glyph.bounds[2])/2*factor,anchor=top+(clef==='bass'?12:36),f=Number(factor.toFixed(7));
+  return `<g data-engraving-clef="${clef}" transform="translate(${num(left)} ${num(anchor)}) scale(${f} ${-f})" fill="currentColor"><path d="${glyph.path}"/></g>`;
 }
 
 function accidentalGlyph(kind,x,y) {
@@ -150,7 +162,8 @@ function beamLayout(score,events) {
       if(e.type!=='note'||!flags(e)||e.small){finish();continue;}
       const prev=group.at(-1);
       const beamUnit=score.beatUnit===8&&score.beats>=6&&score.beats%3===0?1.5:1;
-      if(prev&&(prev.measure!==e.measure||Math.abs(prev.beat+length(prev)-e.beat)>.001||prev.tuplet!==e.tuplet||Math.floor((prev.beat+.001)/beamUnit)!==Math.floor((e.beat+.001)/beamUnit)))finish();
+      const beatOffset=e.measure===0?measureLength(score)-capacity(score,0):0;
+      if(prev&&(prev.measure!==e.measure||Math.abs(prev.beat+length(prev)-e.beat)>.001||prev.tuplet!==e.tuplet||Math.floor((prev.beat+beatOffset+.001)/beamUnit)!==Math.floor((e.beat+beatOffset+.001)/beamUnit)))finish();
       group.push(e);
     }
     finish();
@@ -191,11 +204,11 @@ function barGlyph(symbol,x,top) {
 function symbolGlyph(score,e,events) {
   const {x,top}=position(score,e), symbol=e.symbol;
   if(['treble','bass'].includes(symbol))return clefGlyph(symbol,x,top,.82);
-  if(['repeatStart','repeatEnd','doubleBar','finalBar'].includes(symbol))return barGlyph(symbol,symbol==='repeatStart'?start(e.measure):start(e.measure)+measureWidth(),top);
+  if(['repeatStart','repeatEnd','doubleBar','finalBar'].includes(symbol))return barGlyph(symbol,symbol==='repeatStart'?start(score,e.measure):start(score,e.measure)+measureWidth(score,e.measure),top);
   if(symbol==='pedal')return `<text x="${num(x-8)}" y="${top+(score.compact?82:96)}" font-family="Georgia,serif" font-size="${score.compact?20:22}" font-style="italic">Ped.</text>`;
   if(symbol==='pedalUp')return `<g transform="translate(${num(x)},${top+(score.compact?75:89)})" stroke="currentColor" stroke-width="1.4">${[0,45,90,135].map(a=>`<path d="M-7 0H7" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#fffefb"/></g>`;
   if(symbol==='ottavaUp'||symbol==='ottavaDown'){
-    const isUp=symbol==='ottavaUp', y=top+(isUp?-25:score.compact?70:76), end=Math.min(start(e.measure)+measureWidth()-12,x+122);
+    const isUp=symbol==='ottavaUp', y=top+(isUp?-25:score.compact?70:76), end=Math.min(start(score,e.measure)+measureWidth(score,e.measure)-12,x+122);
     return `<text x="${num(x-4)}" y="${y+5}" font-size="18" font-family="Georgia,serif" font-style="italic">8${isUp?'va':'vb'}</text>`+line(x+25,y,end,y,'stroke="currentColor" stroke-dasharray="5 4"')+line(end,y,end,y+(isUp?8:-8),'stroke="currentColor"');
   }
   if(symbol==='tie'||symbol==='slur'){
@@ -267,19 +280,19 @@ export function renderScore(score,{selectedId,selectedIds,activeIds,zoom=1}={}) 
   for(let system=0;system<systems;system++){
     const measureStart=system*4,columns=Math.min(4,count(score)-measureStart);
     const top=staffTop(score,0,measureStart), bottom=staffTop(score,sc-1,measureStart)+48;
-    out+=`<text x="44" y="${top-18}" fill="${MUTE}" font-size="12" font-family="system-ui,sans-serif">${measureStart+1}</text>`;
+    out+=`<text x="44" y="${top-18}" fill="${MUTE}" font-size="12" font-family="system-ui,sans-serif">${score.pickupBeats>0?(measureStart===0?'弱起':measureStart):measureStart+1}</text>`;
     if(sc===2)out+=`<path d="M34 ${top-3}C15 ${top+21} 39 ${top+54} 23 ${(top+bottom)/2}C39 ${bottom-54} 15 ${bottom-21} 34 ${bottom+3}" fill="none" stroke="${INK}" stroke-width="2.1"/>`;
     out+=line(44,top,44,bottom,`stroke="${INK}" stroke-width="1.1"`);
     for(let staff=0;staff<sc;staff++){
       const st=staffTop(score,staff,measureStart);
-      for(let i=0;i<5;i++)out+=line(44,st+i*12,start(measureStart)+columns*measureWidth(),st+i*12,'stroke="#89948f" stroke-width="0.85"');
+      for(let i=0;i<5;i++)out+=line(44,st+i*12,measureGeometry(score,measureStart+columns-1).right,st+i*12,'stroke="#89948f" stroke-width="0.85"');
       out+=`<g color="${INK}">${clefGlyph(clefAt(score,staff,measureStart,-.001),66,st)}</g>`;
       if(system===0)out+=`<text x="96" y="${st+20}" text-anchor="middle" font-family="Georgia,serif" font-size="23" font-weight="bold">${score.beats||4}</text><text x="96" y="${st+43}" text-anchor="middle" font-family="Georgia,serif" font-size="23" font-weight="bold">${score.beatUnit||4}</text>`;
       for(let col=0;col<columns;col++){
-        const measure=measureStart+col,left=start(measure),right=left+measureWidth();
-        out+=`<rect class="measure-hit" data-staff="${staff}" data-measure="${measure}" x="${left}" y="${st-32}" width="${measureWidth()}" height="112" fill="transparent"/>`;
+        const measure=measureStart+col,{left,right,width}=measureGeometry(score,measure);
+        out+=`<rect class="measure-hit" data-staff="${staff}" data-measure="${measure}" data-measure-number="${score.pickupBeats>0?measure:measure+1}" x="${left}" y="${st-32}" width="${width}" height="112" fill="transparent"/>`;
         out+=line(right,st,right,st+48,`stroke="${INK}" stroke-width="${measure===count(score)-1?1.6:.9}"`);
-        if(!occupied.has(`${staff}:${measure}`))out+=`<g color="#a2ada7">${restGlyph(1,left+measureWidth()/2,st+24)}</g>`;
+        if(!occupied.has(`${staff}:${measure}`))out+=`<g color="#a2ada7">${restGlyph(1,left+width/2,st+24)}</g>`;
       }
     }
   }
@@ -327,8 +340,8 @@ export function toolGlyph(kind,value) {
     const p=position(s,e);
     inner=`<g transform="translate(20 29) scale(.72) translate(${-p.x} ${-p.y})">${noteGlyph(s,e)}</g>`;
   } else if(kind==='rest')inner=`<g transform="translate(20 20) scale(.78)">${restGlyph(Number(value)||4,0,0)}</g>`;
-  else if(value==='treble')inner=`<g transform="translate(-3 -11)">${clefGlyph('treble',16,-2,.4)}</g>`;
-  else if(value==='bass')inner=clefGlyph('bass',14,6,.7);
+  else if(value==='treble')inner=clefGlyph('treble',20,-13,.4);
+  else if(value==='bass')inner=clefGlyph('bass',20,2,.7);
   else if(['repeatStart','repeatEnd','doubleBar','finalBar'].includes(value))inner=`<g transform="translate(7 4) scale(.65)">${barGlyph(value,19,0)}</g>`;
   else if(value==='pedal')inner='<text x="20" y="28" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-style="italic">Ped.</text>';
   else if(value==='pedalUp')inner='<g transform="translate(20 21)" stroke="currentColor" stroke-width="1.5"><path d="M-10 0H10M0-10V10M-7-7L7 7M-7 7L7-7"/><circle r="4" fill="none"/></g>';

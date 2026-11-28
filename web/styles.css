@@ -21,3 +21,17 @@
 input[type=range]{accent-color:#4c7652;cursor:pointer;background:transparent;box-shadow:none}.reset-velocity{font-size:11px!important}.tone-picker{display:flex;flex-direction:column;gap:3px;font-size:9px;color:#85967a;white-space:nowrap}.tone-picker select{height:26px;padding:2px 27px 2px 8px;font-size:12px;border-radius:5px;width:114px}.volume-picker{display:flex;flex-direction:column;font-size:10px;gap:4px;color:#6c805f;white-space:nowrap}.volume-picker input{width:85px;height:21px;padding:0;border:0}
 .tool-group{flex-shrink:0}.status-left{min-width:0;overflow:hidden}.status-left>span{overflow:hidden;text-overflow:ellipsis}.status-right{flex-shrink:0}
 @media(max-height:520px) and (orientation:landscape){.play-clock{height:34px;font-size:10px}.velocity-editor{height:34px}.tone-picker select{height:24px}.tone-picker{gap:1px}.tool-row .tool-group{padding-bottom:12px}.tab-row{gap:20px}.selection-toggle{height:27px}.header-play{min-width:31px;padding:5px!important}}
+
+/* The score itself zooms; app controls retain their readable size. */
+.score-viewport,.score-page,.score-page>svg{touch-action:none}
+.score-page{max-width:none;min-width:0}.score-page>svg{min-height:0}
+.brand-mark{overflow:hidden;background:#f4e6e4}.brand-mark img{display:block;width:100%;height:100%;object-fit:cover}
+.pickup-section{border-top:1px solid var(--line);margin-top:18px;padding-top:15px}
+.check-field{display:flex;gap:9px;align-items:center;font-size:13px;color:#456447}
+.check-field input{width:17px;height:17px;margin:0;padding:0}.pickup-custom[hidden]{display:none}
+@media(orientation:portrait) and (max-width:700px){
+ .rotate-tip{display:none}.editor-header{gap:3px;padding:0 7px}.doc-title{max-width:110px;font-size:12px}.header-actions .icon-btn{min-width:29px}.header-play{min-width:29px!important}
+ .tab-row{gap:22px;padding:0 14px}.tab-help{display:none}.tool-row{min-height:73px;padding:7px 12px}.score-viewport{padding:14px}.score-breadcrumb{width:auto;min-width:0;white-space:nowrap;font-size:9px}.paper-tag{letter-spacing:.8px}.score-footer{width:fit-content;min-width:120px}
+ .statusbar{min-height:29px;height:29px}.status-left{font-size:10px}.status-left>span:first-child{max-width:190px}.status-right{gap:6px}.zoom-control{gap:2px}.zoom-control span{min-width:37px;text-align:center}
+ dialog{padding:20px}.form-grid{gap:11px}.form-field{font-size:12px}.form-field input,.form-field select{font-size:14px}.home-footer{margin-bottom:env(safe-area-inset-bottom)}
+}

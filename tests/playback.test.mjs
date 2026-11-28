@@ -160,3 +160,74 @@ test('compilation is deterministic and does not mutate frozen input objects',()=
   const before=JSON.stringify(s),first=compilePlayback(s),second=compilePlayback(s);
   assert.equal(JSON.stringify(s),before);assert.deepEqual(first,second);
 });
+
+test('pickup shortens the first bar on every staff while leaving the final bar complete',()=>{
+  const events=[note('right',0,0,28,{duration:8}),note('left',0,0,21,{duration:8,staff:1}),note('regularRight',1),note('regularLeft',1,0,21,{staff:1}),note('last',2,3)];
+  const result=compilePlayback(score(events,{pickupBeats:.5,measureCount:3}));
+  assert.deepEqual(result.notes.map(n=>n.start),[0,0,.5,.5,7.5]);
+  assert.deepEqual(result.notes.map(n=>n.performanceBeat),[0,0,.5,.5,7.5]);
+  assert.equal(result.scoreDuration,8.5);assert.equal(result.duration,9);
+});
+
+test('an empty pickup is short silence and complete blank later measures still count',()=>{
+  const result=compilePlayback(score([note('firstWritten',1)],{pickupBeats:.5,measureCount:3}));
+  assert.equal(result.notes[0].start,.5);assert.equal(result.scoreDuration,8.5);
+  const empty=compilePlayback(score([],{pickupBeats:.5,measureCount:3}));
+  assert.deepEqual(empty.notes,[]);assert.equal(empty.scoreDuration,8.5);assert.equal(empty.duration,9);
+});
+
+test('dotted and compound-meter pickups use quarter-beat units at the chosen tempo',()=>{
+  const dotted=compilePlayback(score([note('pickup',0,0,28,{dots:1}),note('first',1),note('last',2,2)],{beats:3,pickupBeats:1.5,tempo:120,measureCount:3}));
+  assert.deepEqual(dotted.notes.map(n=>n.start),[0,.75,3.25]);
+  close(dotted.notes[0].duration,.75);close(dotted.scoreDuration,3.75);
+  const compound=compilePlayback(score([note('pickup',0,0,28,{duration:16}),note('a',1,0,28,{dots:1}),note('b',1,1.5,30,{dots:1})],{beats:6,beatUnit:8,pickupBeats:.25}));
+  assert.deepEqual(compound.notes.map(n=>n.start),[0,.25,1.75]);assert.equal(compound.scoreDuration,3.25);
+});
+
+test('ties merge across a pickup boundary without inserting a full-bar gap',()=>{
+  const events=[note('a',0,0,28,{duration:8,endId:'b',linkType:'tie'}),note('b',1),note('c',1,1,30)];
+  const result=compilePlayback(score(events,{pickupBeats:.5}));
+  assert.deepEqual(result.notes.map(n=>n.eventIds),[['a','b'],['c']]);
+  assert.deepEqual(result.notes.map(n=>[n.start,n.duration]),[[0,1.5],[1.5,1]]);
+  assert.equal(result.scoreDuration,4.5);
+});
+
+test('cross-staff pedal markers use the shortened pickup timeline',()=>{
+  const events=[note('right',0,0,28,{duration:8}),symbol('down','pedal',0,.125,1),note('left',1,0,21,{staff:1}),symbol('up','pedalUp',1,2)];
+  const result=compilePlayback(score(events,{pickupBeats:.5}));
+  assert.deepEqual(result.notes.map(n=>n.start),[0,.5]);
+  assert.deepEqual(result.notes.map(n=>n.releaseTime),[2.5,2.5]);
+  assert.equal(result.scoreDuration,4.5);
+});
+
+test('a normal repeat after a pickup does not replay or shorten the pickup again',()=>{
+  const events=[note('pickup',0,0,28,{duration:8}),note('a',1),note('b',2),symbol('start','repeatStart',1),symbol('end','repeatEnd',2)];
+  const result=compilePlayback(score(events,{pickupBeats:.5,measureCount:3}));
+  assert.deepEqual(result.notes.map(n=>n.eventIds[0]),['pickup','a','b','a','b']);
+  assert.deepEqual(result.notes.map(n=>n.performanceBeat),[0,.5,4.5,8.5,12.5]);
+  assert.equal(result.scoreDuration,16.5);
+});
+
+test('end-only repeats replay measure zero with its short pickup capacity each time',()=>{
+  const events=[note('pickup',0,0,28,{duration:8}),note('a',1),note('b',2),symbol('end','repeatEnd',1)];
+  const result=compilePlayback(score(events,{pickupBeats:.5,measureCount:3}));
+  assert.deepEqual(result.notes.map(n=>n.eventIds[0]),['pickup','a','pickup','a','b']);
+  assert.deepEqual(result.notes.map(n=>n.start),[0,.5,4.5,5,9]);
+  assert.equal(result.scoreDuration,13);
+});
+
+test('a repeated pickup interrupts its first tie but joins the actual final continuation',()=>{
+  const events=[note('a',0,0,28,{duration:8,endId:'b',linkType:'tie'}),note('b',1),symbol('repeat','repeatEnd')];
+  const result=compilePlayback(score(events,{pickupBeats:.5}));
+  assert.deepEqual(result.notes.map(n=>n.eventIds),[['a'],['a','b']]);
+  assert.deepEqual(result.notes.map(n=>[n.start,n.duration]),[[0,.5],[.5,1.5]]);
+  assert.equal(result.scoreDuration,5);
+});
+
+test('the shortest pickup accommodates opening grace notes without negative time or moving the next bar',()=>{
+  const events=[note('grace',0,0,29,{grace:true}),note('pickup',0,0,28,{duration:32}),note('main',1)];
+  const result=compilePlayback(score(events,{pickupBeats:.125}));
+  assert.deepEqual(result.notes.map(n=>n.start),[0,.0625,.125]);
+  assert.deepEqual(result.notes.map(n=>n.duration),[.0625,.0625,1]);
+  assert.equal(result.scoreDuration,4.125);
+});

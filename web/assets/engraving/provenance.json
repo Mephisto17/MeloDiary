@@ -1,0 +1,30 @@
+{
+  "repository": "steinbergmedia/bravura",
+  "commit": "37b194378b710cc40e406ab6c4b07608bb9548ae",
+  "fontSource": "https://raw.githubusercontent.com/steinbergmedia/bravura/37b194378b710cc40e406ab6c4b07608bb9548ae/redist/otf/Bravura.otf",
+  "fontSha256": "cdf0f893ee1fdb64b7f6713d71ee0dcfc349c0ac01429a8e451b01a9e79f5f3b",
+  "unitsPerEm": 1000,
+  "staffSpaceUnits": 250.0,
+  "glyphs": {
+    "gClef": {
+      "codepoint": "U+E050",
+      "bounds": [
+        0,
+        -658,
+        671,
+        1098
+      ]
+    },
+    "fClef": {
+      "codepoint": "U+E062",
+      "bounds": [
+        -5,
+        -635,
+        684,
+        262
+      ]
+    }
+  },
+  "license": "SIL Open Font License 1.1",
+  "modification": "Two unmodified outlines extracted as SVG paths; no font file or replacement font family distributed."
+}
