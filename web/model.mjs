@@ -2,12 +2,13 @@ export const SCHEMA_VERSION = 1;
 export const uid = () => globalThis.crypto?.randomUUID?.() || `md-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
 export const DURATIONS = [1,2,4,8,16,32];
 export const SYMBOLS = ['treble','bass','pedal','pedalUp','ottavaUp','ottavaDown','repeatStart','repeatEnd','doubleBar','finalBar','tie','slur'];
+export const PIANO_TONES = ['studio','soft','bright'];
 const EPSILON = 1e-6;
 const MAX_MEASURES = 256;
 const MAX_EVENTS = 12000;
 export const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 export function createScore(title='未命名的旋律', options={}) {
-  return {version:SCHEMA_VERSION,id:uid(),title:title.trim().slice(0,80)||'未命名的旋律',subtitle:'',tempo:96,beats:4,beatUnit:4,staffCount:2,measureCount:4,events:[],createdAt:Date.now(),updatedAt:Date.now(),...options};
+  return {version:SCHEMA_VERSION,id:uid(),title:title.trim().slice(0,80)||'未命名的旋律',subtitle:'',tempo:96,beats:4,beatUnit:4,staffCount:2,measureCount:4,pianoTone:'studio',events:[],createdAt:Date.now(),updatedAt:Date.now(),...options};
 }
 export const measureLength = score => score.beats * 4 / score.beatUnit;
 export const eventLength = e => (e.type === 'note' || e.type === 'rest') && !e.grace ? (4/e.duration)*(e.dots?1.5:1)*(e.tuplet>1?(e.tuplet===3?2:e.tuplet===5?4:4)/e.tuplet:1) : 0;
@@ -23,6 +24,7 @@ export function insertEvent(score, input) {
   if(score.events.length>=MAX_EVENTS)return {error:'当前最多支持 12000 个乐谱元素。'};
   if(!Number.isInteger(e.staff)||e.staff<0||e.staff>=score.staffCount||!Number.isInteger(e.measure)||e.measure<0||!Number.isFinite(e.beat)||e.beat<0)return {error:'乐谱元素位置无效。'};
   if(!['note','rest','symbol','text'].includes(e.type))return {error:'乐谱元素类型无效。'};
+  if(e.velocity!==undefined&&(!Number.isInteger(e.velocity)||e.velocity<1||e.velocity>127))return {error:'音符力度必须是 1 到 127 的整数。'};
   if(['note','rest'].includes(e.type)&&(!DURATIONS.includes(e.duration)||![0,1].includes(e.dots)||![1,3,5,6].includes(e.tuplet)||typeof e.grace!=='boolean'||typeof e.small!=='boolean'||!Number.isInteger(e.pitch)||e.pitch<7||e.pitch>56||![null,'sharp','flat','natural'].includes(e.accidental)))return {error:'音符数据无效。'};
   if(e.type==='symbol'&&!SYMBOLS.includes(e.symbol))return {error:'不支持的记谱符号。'};
   if(e.type==='text'&&(typeof e.text!=='string'||e.text.length>200))return {error:'文字内容无效或过长。'};
@@ -65,10 +67,13 @@ export function validateScore(raw) {
     if(!Number.isInteger(raw[key])||raw[key]<min||raw[key]>max)throw Error('乐谱设置无效。');
   }
   if(![2,4,8].includes(raw.beatUnit)||!Number.isInteger(raw.tempo)||raw.tempo<20||raw.tempo>300)throw Error('拍号或速度无效。');
+  if(raw.pianoTone!==undefined&&!PIANO_TONES.includes(raw.pianoTone))throw Error('钢琴音色无效。');
+  if(raw.masterVolume!==undefined&&(!Number.isFinite(raw.masterVolume)||raw.masterVolume<0||raw.masterVolume>1))throw Error('总音量必须在 0 到 1 之间。');
   const capacity=measureLength(raw),byId=new Map(),voices=new Map();
   for(const e of raw.events) {
     if(!e||typeof e!=='object'||Array.isArray(e)||typeof e.id!=='string'||!e.id||byId.has(e.id))throw Error('乐谱元素编号无效。');byId.set(e.id,e);
     if(!['note','rest','symbol','text'].includes(e.type)||!Number.isInteger(e.staff)||e.staff<0||e.staff>=raw.staffCount||!Number.isInteger(e.measure)||e.measure<0||e.measure>=raw.measureCount||!Number.isFinite(e.beat)||e.beat<0||e.beat>=capacity)throw Error('乐谱元素位置无效。');
+    if(e.velocity!==undefined&&(!Number.isInteger(e.velocity)||e.velocity<1||e.velocity>127))throw Error('音符力度必须是 1 到 127 的整数。');
     if(['note','rest'].includes(e.type)&&(!DURATIONS.includes(e.duration)||![0,1].includes(e.dots)||![1,3,5,6].includes(e.tuplet)||typeof e.grace!=='boolean'||typeof e.small!=='boolean'||!Number.isInteger(e.pitch)||e.pitch<7||e.pitch>56||![null,'sharp','flat','natural'].includes(e.accidental)||e.beat+eventLength(e)>capacity+EPSILON))throw Error('音符数据无效。');
     if(e.type==='symbol'&&!SYMBOLS.includes(e.symbol))throw Error('不支持的记谱符号。');
     if(e.type==='text'&&(typeof e.text!=='string'||e.text.length>200))throw Error('文字内容无效。');
@@ -95,7 +100,7 @@ export function validateScore(raw) {
   }
   const validTimestamp=value=>Number.isFinite(value)&&value>=0&&value<=8.64e15;
   const now=Date.now();
-  return {...raw,id:typeof raw.id==='string'&&raw.id?raw.id:uid(),title:raw.title.trim()||'未命名的旋律',subtitle:typeof raw.subtitle==='string'?raw.subtitle.slice(0,200):'',createdAt:validTimestamp(raw.createdAt)?raw.createdAt:now,updatedAt:validTimestamp(raw.updatedAt)?raw.updatedAt:now};
+  return {...raw,id:typeof raw.id==='string'&&raw.id?raw.id:uid(),title:raw.title.trim()||'未命名的旋律',subtitle:typeof raw.subtitle==='string'?raw.subtitle.slice(0,200):'',pianoTone:raw.pianoTone??'studio',createdAt:validTimestamp(raw.createdAt)?raw.createdAt:now,updatedAt:validTimestamp(raw.updatedAt)?raw.updatedAt:now};
 }
 export function sampleScore() {
   const s=createScore('风经过窗台',{subtitle:'一个安静午后的旋律片段',tempo:84});

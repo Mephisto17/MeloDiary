@@ -43,6 +43,7 @@ public final class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(247, 248, 244));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);

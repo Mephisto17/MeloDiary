@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {renderScore,hitTest,eventPosition,toolGlyph,SCORE_LAYOUT} from '../web/score.mjs';
+import {renderScore,hitTest,eventPosition,notesInRect,toolGlyph,SCORE_LAYOUT} from '../web/score.mjs';
 const blank=(overrides={})=>({title:'Test',subtitle:'',tempo:96,beats:4,beatUnit:4,staffCount:2,measureCount:4,events:[],...overrides});
 const note=(overrides={})=>({id:'n1',type:'note',staff:0,measure:0,beat:0,pitch:28,duration:4,dots:0,tuplet:1,grace:false,small:false,...overrides});
 
@@ -98,4 +98,36 @@ test('annotation hit regions stay below same-beat notes and selection paint neve
   assert.ok(boxes.p1.y>120,'pedal region begins below the F4 notehead');
   assert.equal((svg.match(/tabindex="0"/g)||[]).length,3);
   assert.match(svg,/opacity="\.10" pointer-events="none"/);
+});
+
+test('multiple selected notes are green while actively playing notes take orange precedence',()=>{
+  const s=blank({events:[note({id:'first'}),note({id:'second',beat:1}),note({id:'third',beat:2})]});
+  for(const selectedIds of [['first','second'],new Set(['first','second'])]){
+    const svg=renderScore(s,{selectedIds,activeIds:new Set(['second'])});
+    assert.match(svg,/<g class="score-event is-selected" data-event-id="first"[^>]*color="#168477"/);
+    assert.match(svg,/<g class="score-event is-selected is-active" data-event-id="second"[^>]*color="#d77925"/);
+    assert.match(svg,/<g class="score-event" data-event-id="third"[^>]*color="#243332"/);
+  }
+  const svg=renderScore(s,{selectedId:'third',selectedIds:['first'],activeIds:['second']});
+  assert.match(svg,/<g class="score-event is-selected" data-event-id="third"/);
+  assert.match(svg,/<g class="score-event is-active" data-event-id="second"/);
+});
+
+test('box selection spans staves and systems in either drag direction and excludes annotations',()=>{
+  const events=[note({id:'top',pitch:32}),note({id:'bass',staff:1,pitch:21}),note({id:'later',staff:1,measure:4,pitch:21}),{id:'text',type:'text',staff:0,measure:0,beat:0,text:'mf'},note({id:'rest',type:'rest',beat:1})];
+  for(const compact of [false,true]){
+    const s=blank({compact,events,measureCount:8}),a=eventPosition(s,events[0]),b=eventPosition(s,events[2]);
+    const rect={x1:a.x-10,y1:a.y-10,x2:b.x+10,y2:b.y+10};
+    assert.deepEqual(notesInRect(s,rect),['top','bass','later']);
+    assert.deepEqual(notesInRect(s,{x1:rect.x2,y1:rect.y2,x2:rect.x1,y2:rect.y1}),['top','bass','later']);
+    assert.deepEqual(notesInRect(s,{x1:800,y1:0,x2:900,y2:500}),[]);
+  }
+});
+
+test('box selection uses actual noteheads rather than stems or a broad event region',()=>{
+  const e=note({id:'head',pitch:32}),s=blank({events:[e]}),p=eventPosition(s,e);
+  assert.deepEqual(notesInRect(s,{x1:p.x+5,y1:p.y-2,x2:p.x+8,y2:p.y+2}),['head'],'partial head intersects even if its center is outside');
+  assert.deepEqual(notesInRect(s,{x1:p.x+4,y1:p.y-30,x2:p.x+8,y2:p.y-20}),[],'stem alone is not box selected');
+  assert.deepEqual(notesInRect(s,{x1:p.x+6.1,y1:p.y+4.3,x2:p.x+7,y2:p.y+5}),[],'box outside the rotated ellipse is not selected');
+  assert.deepEqual(notesInRect(s,{x1:NaN,y1:0,x2:100,y2:200}),[]);
 });

@@ -2,7 +2,7 @@
 export const SCORE_LAYOUT = Object.freeze({width:1100,left:112,right:38,top:148,lineGap:12,staffGap:126,systemPadding:80,bottomPadding:148,measuresPerSystem:4});
 export const COMPACT_SCORE_LAYOUT = Object.freeze({...SCORE_LAYOUT,top:84,staffGap:100,systemPadding:54,bottomPadding:90});
 export const getScoreLayout=score=>score.compact===true?COMPACT_SCORE_LAYOUT:SCORE_LAYOUT;
-const INK='#243332', MUTE='#9ba7a3', ACCENT='#168477';
+const INK='#243332', MUTE='#9ba7a3', ACCENT='#168477', PLAYING='#d77925';
 const esc = value => String(value??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const num=n=>Math.round(n*100)/100;
@@ -40,6 +40,29 @@ function position(s,e) {
 
 /** Public layout helper for cursor overlays and automated checks. */
 export function eventPosition(score,event) { return position(score,event); }
+
+/** Select noteheads intersecting a viewBox rectangle, in stable score order. */
+export function notesInRect(score,rectangle) {
+  const values=[rectangle?.x1,rectangle?.y1,rectangle?.x2,rectangle?.y2];
+  if(!values.every(Number.isFinite))return [];
+  const [x1,x2]=[Math.min(values[0],values[2]),Math.max(values[0],values[2])];
+  const [y1,y2]=[Math.min(values[1],values[3]),Math.max(values[1],values[3])];
+  const view={...score,[CLEF_INDEX]:clefIndex(score)},angle=22*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+  return (score.events||[]).filter(e=>{
+    if(e.type!=='note')return false;
+    const p=position(view,e),scale=e.grace ? .65 : e.small ? .75 : 1,rx=(e.duration===1?8:6.5)*scale,ry=4.5*scale;
+    if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)return true;
+    // Inverse-rotate and scale the box into the notehead's unit-circle space.
+    // Checking its edges also catches partial noteheads with centers outside.
+    const corners=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]].map(([x,y])=>({x:((x-p.x)*c-(y-p.y)*s)/rx,y:((x-p.x)*s+(y-p.y)*c)/ry}));
+    for(let i=0;i<4;i++){
+      const a=corners[i],b=corners[(i+1)%4],dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
+      const t=den?clamp(-(a.x*dx+a.y*dy)/den,0,1):0;
+      if((a.x+t*dx)**2+(a.y+t*dy)**2<=1+1e-9)return true;
+    }
+    return false;
+  }).map(e=>e.id);
+}
 
 const isDynamic=text=>/^(?:p{1,3}|m[pf]|f{1,3}|s?fz|sfp|fp|rfz)$/.test(text);
 function textPlacement(score,e) {
@@ -224,11 +247,14 @@ function tuplets(score,events) {
 }
 
 /** SVG contains no external fonts, images, scripts, or remote references. */
-export function renderScore(score,{selectedId,zoom=1}={}) {
+export function renderScore(score,{selectedId,selectedIds,activeIds,zoom=1}={}) {
   // Index only the clef changes once per render, rather than re-sorting all notes.
   // This is a local view object and never modifies the persisted score.
   score={...score,[CLEF_INDEX]:clefIndex(score)};
   const events=score.events||[],sc=staffCount(score),systems=Math.ceil(count(score)/4);
+  const selectedSet=new Set(selectedIds instanceof Set||Array.isArray(selectedIds)?selectedIds:[]);
+  if(selectedId!==undefined&&selectedId!==null)selectedSet.add(selectedId);
+  const activeSet=new Set(activeIds instanceof Set||Array.isArray(activeIds)?activeIds:[]);
   const occupied=new Set(events.filter(e=>['note','rest'].includes(e.type)).map(e=>`${e.staff}:${e.measure}`));
   const layout=getScoreLayout(score),height=layout.top+(systems-1)*systemHeight(score)+(sc-1)*layout.staffGap+layout.bottomPadding;
   const {map,beams}=beamLayout(score,events);
@@ -259,9 +285,9 @@ export function renderScore(score,{selectedId,zoom=1}={}) {
   }
   for(const e of events){
     if(e.staff<0||e.staff>=sc||e.measure<0||e.measure>=count(score))continue;
-    const p=position(score,e),bounds=eventBounds(score,e),selected=e.id===selectedId,color=selected?ACCENT:INK;
-    out+=`<g class="score-event${selected?' is-selected':''}" data-event-id="${esc(e.id)}" data-staff="${e.staff}" data-measure="${e.measure}" data-beat="${num(e.beat)}" color="${color}" fill="currentColor" role="button" tabindex="0" aria-label="${esc(e.type==='note'?'音符':e.type==='rest'?'休止符':e.type==='text'?e.text:e.symbol)}">`;
-    if(selected)out+=`<rect x="${num(bounds.x-4)}" y="${num(bounds.y-4)}" width="${num(bounds.width+8)}" height="${num(bounds.height+8)}" rx="8" fill="#168477" opacity=".10" pointer-events="none"/>`;
+    const p=position(score,e),bounds=eventBounds(score,e),selected=selectedSet.has(e.id),active=activeSet.has(e.id),color=active?PLAYING:selected?ACCENT:INK;
+    out+=`<g class="score-event${selected?' is-selected':''}${active?' is-active':''}" data-event-id="${esc(e.id)}" data-staff="${e.staff}" data-measure="${e.measure}" data-beat="${num(e.beat)}" color="${color}" fill="currentColor" role="button" tabindex="0" aria-label="${esc(e.type==='note'?'音符':e.type==='rest'?'休止符':e.type==='text'?e.text:e.symbol)}">`;
+    if(selected||active)out+=`<rect x="${num(bounds.x-4)}" y="${num(bounds.y-4)}" width="${num(bounds.width+8)}" height="${num(bounds.height+8)}" rx="8" fill="${color}" opacity=".10" pointer-events="none"/>`;
     out+=`<rect class="event-hit" x="${num(bounds.x)}" y="${num(bounds.y)}" width="${num(bounds.width)}" height="${num(bounds.height)}" fill="transparent"/>`;
     if(e.type==='note')out+=noteGlyph(score,e,map.get(e.id));
     else if(e.type==='rest'){

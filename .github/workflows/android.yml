@@ -42,6 +42,6 @@ jobs:
         run: bash ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v7
         with:
-          name: MeloDiary-0.1.0-preview-apk
+          name: MeloDiary-0.2.0-preview-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

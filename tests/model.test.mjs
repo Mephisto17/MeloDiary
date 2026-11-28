@@ -112,3 +112,44 @@ test('loading the library preserves valid timestamps and recent-work ordering',(
   assert.ok(repaired.createdAt>=before);
   assert.ok(repaired.updatedAt>=before);
 });
+
+test('schema-1 files without sound settings retain implicit dynamics and use the studio tone',()=>{
+  const legacy=createScore('旧乐谱',{events:[note('legacy'),{id:'dynamic',type:'text',staff:0,measure:0,beat:0,text:'pp'}]});
+  delete legacy.pianoTone;
+  const reopened=validateScore(JSON.parse(JSON.stringify(legacy)));
+  assert.equal(reopened.version,1);
+  assert.equal(reopened.pianoTone,'studio');
+  assert.equal(reopened.masterVolume,undefined);
+  assert.equal(Object.hasOwn(reopened.events[0],'velocity'),false);
+  const inserted=insertEvent(reopened,{staff:0,measure:0,beat:1});
+  assert.equal(Object.hasOwn(inserted.event,'velocity'),false);
+});
+
+test('explicit note velocities survive insertion and JSON round trips at both MIDI limits',()=>{
+  const s=createScore('力度');
+  for(const [beat,velocity] of [[0,1],[1,127],[2,64]]){
+    const result=insertEvent(s,{staff:0,measure:0,beat,velocity});
+    assert.equal(result.error,undefined);
+    assert.equal(result.event.velocity,velocity);
+  }
+  assert.deepEqual(validateScore(JSON.parse(JSON.stringify(s))).events.map(e=>e.velocity),[1,127,64]);
+});
+
+test('invalid velocities fail insertion without mutation and fail file validation',()=>{
+  for(const velocity of [0,128,-1,1.5,NaN,Infinity,null,'80',true]){
+    const s=createScore('非法力度'),before=JSON.stringify(s);
+    assert.match(insertEvent(s,{staff:0,measure:0,beat:0,velocity}).error,/力度/);
+    assert.equal(JSON.stringify(s),before);
+    assert.throws(()=>validateScore(createScore('导入',{events:[note('bad',{velocity})]})),/力度/);
+  }
+});
+
+test('tone and master-volume settings validate and round trip without coercing strings',()=>{
+  for(const pianoTone of ['studio','soft','bright'])for(const masterVolume of [0,.35,1]){
+    const reopened=validateScore(JSON.parse(JSON.stringify(createScore('音色',{pianoTone,masterVolume}))));
+    assert.equal(reopened.pianoTone,pianoTone);
+    assert.equal(reopened.masterVolume,masterVolume);
+  }
+  for(const pianoTone of ['',null,'grand',3])assert.throws(()=>validateScore(createScore('音色',{pianoTone})),/音色/);
+  for(const masterVolume of [-.01,1.01,NaN,Infinity,null,'0.5'])assert.throws(()=>validateScore(createScore('音量',{masterVolume})),/音量/);
+});
