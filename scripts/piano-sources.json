@@ -1,0 +1,1140 @@
+{
+  "repository": "sfzinstruments/SalamanderGrandPiano",
+  "commit": "3382bf9496bba2486f5ab0de55a264d1dfc38404",
+  "files": [
+    {
+      "kind": "audio",
+      "path": "Samples/A0v2.flac",
+      "gitBlobSha": "6a6598c07123b48b269116e56351f83b8416eb7a",
+      "bytes": 2179707,
+      "midi": 21,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C1v2.flac",
+      "gitBlobSha": "78c49e96db79c5d5c3279fabdf4b45bc8572e516",
+      "bytes": 2442369,
+      "midi": 24,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#1v2.flac",
+      "gitBlobSha": "410ffd474af6dc0e6cc4e40f18c1a64ee794552e",
+      "bytes": 2497323,
+      "midi": 27,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#1v2.flac",
+      "gitBlobSha": "cae453b5d35c58f06d0fc6a788fd1b33f1137337",
+      "bytes": 2063507,
+      "midi": 30,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A1v2.flac",
+      "gitBlobSha": "a998814a472c478ad0c5fee65d3e09a7a33d09c8",
+      "bytes": 2186772,
+      "midi": 33,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C2v2.flac",
+      "gitBlobSha": "092c24626d08934258ddc65931662e6445dc196d",
+      "bytes": 2100686,
+      "midi": 36,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#2v2.flac",
+      "gitBlobSha": "f9f108733aad450ea694f01af38d2dd450fb9286",
+      "bytes": 2295789,
+      "midi": 39,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#2v2.flac",
+      "gitBlobSha": "1a9028f0830149e2c88a1e14192e37c86d131a54",
+      "bytes": 1983201,
+      "midi": 42,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A2v2.flac",
+      "gitBlobSha": "cd35494ae9d985e3738c0bae5011bb2506b64913",
+      "bytes": 1856830,
+      "midi": 45,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C3v2.flac",
+      "gitBlobSha": "09c219308f70aeecb0aee64b3699288dc17dc73f",
+      "bytes": 1651757,
+      "midi": 48,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#3v2.flac",
+      "gitBlobSha": "36d68f453267b393aebfd390c9ece1db0cfeee54",
+      "bytes": 1580308,
+      "midi": 51,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#3v2.flac",
+      "gitBlobSha": "0f7918d8bd9e7b33463f1890d1308e754da5476d",
+      "bytes": 1506111,
+      "midi": 54,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A3v2.flac",
+      "gitBlobSha": "2fea156e1475e64ae4480452a190d76f92fbafea",
+      "bytes": 1568956,
+      "midi": 57,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C4v2.flac",
+      "gitBlobSha": "7dd32efe240000ea766f3639e4207d0bad500bc2",
+      "bytes": 1448551,
+      "midi": 60,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#4v2.flac",
+      "gitBlobSha": "f18f984076fd1f5946774b3d2dac387325505317",
+      "bytes": 1365324,
+      "midi": 63,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#4v2.flac",
+      "gitBlobSha": "a87ef1b2c6de3299d504112ac1e38604702fa4b7",
+      "bytes": 1301432,
+      "midi": 66,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A4v2.flac",
+      "gitBlobSha": "e83947525cb9c394c9997b4c583f4550925b0ccb",
+      "bytes": 1308537,
+      "midi": 69,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C5v2.flac",
+      "gitBlobSha": "3f75aba977f726103d21188b29b53f76cb203726",
+      "bytes": 1355346,
+      "midi": 72,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#5v2.flac",
+      "gitBlobSha": "a6b622e90c793c77413b171aa062c65e3e925ea5",
+      "bytes": 1226144,
+      "midi": 75,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#5v2.flac",
+      "gitBlobSha": "484ec36673bfcded5d6e99001168e84b60a0e1df",
+      "bytes": 1073200,
+      "midi": 78,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A5v2.flac",
+      "gitBlobSha": "3a3a279c6fdeae186f545ca46172d361bec609b6",
+      "bytes": 692482,
+      "midi": 81,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C6v2.flac",
+      "gitBlobSha": "3e8d4c207decb4942597cf1340fe6b11ad232eb8",
+      "bytes": 534649,
+      "midi": 84,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#6v2.flac",
+      "gitBlobSha": "03746a8eed012751ba909fa15865137d9fa74eb7",
+      "bytes": 745050,
+      "midi": 87,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#6v2.flac",
+      "gitBlobSha": "1157469d165f7c5ee227061ed9bc48178c1868de",
+      "bytes": 471711,
+      "midi": 90,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A6v2.flac",
+      "gitBlobSha": "d82c9e95e4484244094b5a8f63bcd5733abed4dd",
+      "bytes": 571359,
+      "midi": 93,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C7v2.flac",
+      "gitBlobSha": "4c2f44223f0cb50978c92a140f40e7fd9ac9ff2d",
+      "bytes": 405498,
+      "midi": 96,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#7v2.flac",
+      "gitBlobSha": "7233bc211f9b1cf18c10414b8449f0b9d0750104",
+      "bytes": 497381,
+      "midi": 99,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#7v2.flac",
+      "gitBlobSha": "560c3903d27264d9c2d4f8de6b5677ae8a9c0160",
+      "bytes": 542101,
+      "midi": 102,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A7v2.flac",
+      "gitBlobSha": "70a38e64655a8239a3e169474887bc925f536666",
+      "bytes": 330590,
+      "midi": 105,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C8v2.flac",
+      "gitBlobSha": "625ad6eb73599aa02df844e1e8d97d551bca643e",
+      "bytes": 347437,
+      "midi": 108,
+      "sourceLayer": 2,
+      "velocity": 30
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A0v6.flac",
+      "gitBlobSha": "96a81274405b889ca1c4fb286b9a1d059cedfae9",
+      "bytes": 2634082,
+      "midi": 21,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C1v6.flac",
+      "gitBlobSha": "20e5e1813c37ac51b5ecdc3a3fab329563a1d5e3",
+      "bytes": 2510076,
+      "midi": 24,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#1v6.flac",
+      "gitBlobSha": "888a721244abbeaaa1cfab271dda91e73d017a3f",
+      "bytes": 2851218,
+      "midi": 27,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#1v6.flac",
+      "gitBlobSha": "d145120de99dde2e30ab7ebcdfc9031852792a2e",
+      "bytes": 2650092,
+      "midi": 30,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A1v6.flac",
+      "gitBlobSha": "9cadd6618240e88db3e97701445ad1496bb7ebb2",
+      "bytes": 2691797,
+      "midi": 33,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C2v6.flac",
+      "gitBlobSha": "dbd3fbc4357710eddf8707d82e0c8c13fd48574c",
+      "bytes": 2532539,
+      "midi": 36,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#2v6.flac",
+      "gitBlobSha": "fe419915589a1c34aeb9a73ddd7ca73b0ac199df",
+      "bytes": 2571610,
+      "midi": 39,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#2v6.flac",
+      "gitBlobSha": "4937825e523ac58a887a8314153a0764f14caef9",
+      "bytes": 2338769,
+      "midi": 42,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A2v6.flac",
+      "gitBlobSha": "c5667a910c556503f7b9611b01bb0943094a86fb",
+      "bytes": 1877093,
+      "midi": 45,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C3v6.flac",
+      "gitBlobSha": "dca2b04df6b7b20f5fbcf28357c1de631c42d681",
+      "bytes": 1737740,
+      "midi": 48,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#3v6.flac",
+      "gitBlobSha": "2e8eb3cdc1c4199b96f0aa7a013b6ab5403dd945",
+      "bytes": 1745644,
+      "midi": 51,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#3v6.flac",
+      "gitBlobSha": "0acd8a735eb25405758ded37cb6fc1f112fcca66",
+      "bytes": 1802747,
+      "midi": 54,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A3v6.flac",
+      "gitBlobSha": "a760a33dee97421c6e4410dbfc356b4b2b0ebca7",
+      "bytes": 1763993,
+      "midi": 57,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C4v6.flac",
+      "gitBlobSha": "82ba1bce4239a026dc76f9dcc0db16f6f9c4ac21",
+      "bytes": 1728236,
+      "midi": 60,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#4v6.flac",
+      "gitBlobSha": "cfb0c93dbc91be5a33cbf0f01d729e79c2b3cf7c",
+      "bytes": 1526123,
+      "midi": 63,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#4v6.flac",
+      "gitBlobSha": "c741e53321703c50430ad76903fa19d4f61034a4",
+      "bytes": 1453107,
+      "midi": 66,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A4v6.flac",
+      "gitBlobSha": "ec1891dfea1f77d77071beb6a5f8215a4a27ced9",
+      "bytes": 1412851,
+      "midi": 69,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C5v6.flac",
+      "gitBlobSha": "8cdb7caba928d219b0fee17bbf2e5233d2b58b80",
+      "bytes": 1529239,
+      "midi": 72,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#5v6.flac",
+      "gitBlobSha": "34b86e4904ef99bf663b45149a45475e59dac377",
+      "bytes": 1274068,
+      "midi": 75,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#5v6.flac",
+      "gitBlobSha": "aee4d9d2dbe45e1888d13a3cf1da0f259285e19a",
+      "bytes": 1180064,
+      "midi": 78,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A5v6.flac",
+      "gitBlobSha": "f18bc527ca5ee9a9504138d59be9a3ce93390362",
+      "bytes": 1023382,
+      "midi": 81,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C6v6.flac",
+      "gitBlobSha": "07a1ef68d9dde5d0c79ae4d2a901df5e00399ee3",
+      "bytes": 667159,
+      "midi": 84,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#6v6.flac",
+      "gitBlobSha": "a35c28236911e0fab254992dbf12df2fde7cc4c1",
+      "bytes": 748419,
+      "midi": 87,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#6v6.flac",
+      "gitBlobSha": "a8802259b3e37b82ff9c4a2a6ea541f45009a255",
+      "bytes": 665664,
+      "midi": 90,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A6v6.flac",
+      "gitBlobSha": "8c0eb95262488bdd1c29ba662d4c6ca033422efe",
+      "bytes": 651860,
+      "midi": 93,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C7v6.flac",
+      "gitBlobSha": "7080ee2fb611ef79d0efa61e8aba9f841093bf07",
+      "bytes": 419770,
+      "midi": 96,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#7v6.flac",
+      "gitBlobSha": "0a0258bc1816debd0d17771265bc4c0be1e73f5b",
+      "bytes": 461818,
+      "midi": 99,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#7v6.flac",
+      "gitBlobSha": "80d8cbd3c8b3578a6c2be10709d8078d9ec0080c",
+      "bytes": 546743,
+      "midi": 102,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A7v6.flac",
+      "gitBlobSha": "3d8d0d7e6c62bf14c7dbe84e7f19326fe655516f",
+      "bytes": 360892,
+      "midi": 105,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C8v6.flac",
+      "gitBlobSha": "767a8e48a2d82d5858b48122f41870021a0d684d",
+      "bytes": 402315,
+      "midi": 108,
+      "sourceLayer": 6,
+      "velocity": 49
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A0v10.flac",
+      "gitBlobSha": "e787a20d6167cbed7cfca6d80d4c1e5c517c07c1",
+      "bytes": 2799401,
+      "midi": 21,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C1v10.flac",
+      "gitBlobSha": "6ed5183c91ebc3e87dfe1cfeb22369416198e0af",
+      "bytes": 2522080,
+      "midi": 24,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#1v10.flac",
+      "gitBlobSha": "b496d5100b4f2bb1c55dda5b708fa6dd777353bc",
+      "bytes": 2876881,
+      "midi": 27,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#1v10.flac",
+      "gitBlobSha": "5b4fdfb6daa433ffff1ebd0b18ee96aca53866e6",
+      "bytes": 2690006,
+      "midi": 30,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A1v10.flac",
+      "gitBlobSha": "20855977760f9944dc7c520028f86e2016f9ff46",
+      "bytes": 2709073,
+      "midi": 33,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C2v10.flac",
+      "gitBlobSha": "9cc0d113f911c0a4b75d67ab1cfc40080c513ec9",
+      "bytes": 2571694,
+      "midi": 36,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#2v10.flac",
+      "gitBlobSha": "fab951535b1b4dbea78eaf35df45729c09186bd2",
+      "bytes": 2606773,
+      "midi": 39,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#2v10.flac",
+      "gitBlobSha": "59f768d31c6f1fad6dbac2957cbd0cece2c23301",
+      "bytes": 2343261,
+      "midi": 42,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A2v10.flac",
+      "gitBlobSha": "d5baac2d9a33a2ac3b11eddc2983760911073449",
+      "bytes": 1931380,
+      "midi": 45,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C3v10.flac",
+      "gitBlobSha": "8f738c6a688f7c1b7535396d94c263d6786c3e52",
+      "bytes": 1745075,
+      "midi": 48,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#3v10.flac",
+      "gitBlobSha": "3cf3301db3a797af410b400cf984bc54013d7cbb",
+      "bytes": 1809266,
+      "midi": 51,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#3v10.flac",
+      "gitBlobSha": "368334bf28e5fb4ab2ce796ce5b4ec9547b8ecd3",
+      "bytes": 1816439,
+      "midi": 54,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A3v10.flac",
+      "gitBlobSha": "92766b9a6979abb7d7e2623f89189ba81f012ac0",
+      "bytes": 1758312,
+      "midi": 57,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C4v10.flac",
+      "gitBlobSha": "b5b7a1ee9237d68f475bb75d7f407a8fb334765e",
+      "bytes": 1817704,
+      "midi": 60,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#4v10.flac",
+      "gitBlobSha": "ac7f1a68e5e28fe789f7cf734f4b0bc06f268f2a",
+      "bytes": 1553345,
+      "midi": 63,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#4v10.flac",
+      "gitBlobSha": "73ffb431db8f7b87b3ce87b1bee7a98d37cb227e",
+      "bytes": 1495027,
+      "midi": 66,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A4v10.flac",
+      "gitBlobSha": "03f67d4185fb0832dc7d71d1f4b6ab5e6411bdbc",
+      "bytes": 1442501,
+      "midi": 69,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C5v10.flac",
+      "gitBlobSha": "23ea6cc91183718127e540155e6ab98fa74da143",
+      "bytes": 1545522,
+      "midi": 72,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#5v10.flac",
+      "gitBlobSha": "41757e6312472297d836d636a748887700f7c497",
+      "bytes": 1299972,
+      "midi": 75,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#5v10.flac",
+      "gitBlobSha": "64e705839fb189e5674fe5dcca01ee4ab6ed0298",
+      "bytes": 1147890,
+      "midi": 78,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A5v10.flac",
+      "gitBlobSha": "365aa2345745b36ce388c30e7cdad1815f953a9d",
+      "bytes": 1123676,
+      "midi": 81,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C6v10.flac",
+      "gitBlobSha": "c15d8b70374cfdc51c261da5810c61c6a87b2171",
+      "bytes": 692563,
+      "midi": 84,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#6v10.flac",
+      "gitBlobSha": "f58fc9ef0ce5aac07e3a3bb51abeb8b094866971",
+      "bytes": 783385,
+      "midi": 87,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#6v10.flac",
+      "gitBlobSha": "37b5207734a463a8d74a31b97c26a62b9ee5b25c",
+      "bytes": 696164,
+      "midi": 90,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A6v10.flac",
+      "gitBlobSha": "89e03b4ea345079836f7ff0f631c120eae3f7a20",
+      "bytes": 677301,
+      "midi": 93,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C7v10.flac",
+      "gitBlobSha": "d4b101d9bf95ce5658c871a52730aa6bf5d632bd",
+      "bytes": 459825,
+      "midi": 96,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#7v10.flac",
+      "gitBlobSha": "049b777d8519a7ce858ef1b73e08eece3b8bea8a",
+      "bytes": 489991,
+      "midi": 99,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#7v10.flac",
+      "gitBlobSha": "ab4b49a84c241b5564bb7434d2d163a158395db4",
+      "bytes": 573186,
+      "midi": 102,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A7v10.flac",
+      "gitBlobSha": "5f4a735b7a596d44f90c66815c410422267efb11",
+      "bytes": 377699,
+      "midi": 105,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C8v10.flac",
+      "gitBlobSha": "8d34eb8753a4048892d5e4876f76bac714ffa6bb",
+      "bytes": 412965,
+      "midi": 108,
+      "sourceLayer": 10,
+      "velocity": 77
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A0v16.flac",
+      "gitBlobSha": "7c29a8970608feac6e1a907ae560af4b9d802145",
+      "bytes": 2864588,
+      "midi": 21,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C1v16.flac",
+      "gitBlobSha": "046b085908b960187af96b8c96268785e191b9c3",
+      "bytes": 2585455,
+      "midi": 24,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#1v16.flac",
+      "gitBlobSha": "a0ad005c1f0eed7db714d8d2a3e0206a2e9547bc",
+      "bytes": 2983375,
+      "midi": 27,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#1v16.flac",
+      "gitBlobSha": "dc0e687edb389b8b60c6b726a83bb9a58953ac8b",
+      "bytes": 2792731,
+      "midi": 30,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A1v16.flac",
+      "gitBlobSha": "3f86fb2ef9ceeca594560619fad231f4aa87a0ed",
+      "bytes": 2879654,
+      "midi": 33,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C2v16.flac",
+      "gitBlobSha": "d8d276b57d9f27c28b797f4792dc3102639b4472",
+      "bytes": 2698276,
+      "midi": 36,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#2v16.flac",
+      "gitBlobSha": "30974f0a48bab534763751ec6c5318eb233263f8",
+      "bytes": 2700194,
+      "midi": 39,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#2v16.flac",
+      "gitBlobSha": "1a584ee073caba5915da79675cc3c80364f017a8",
+      "bytes": 2490944,
+      "midi": 42,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A2v16.flac",
+      "gitBlobSha": "9feefc52ca202aa8638c7c9407758dcda42fb8de",
+      "bytes": 2086327,
+      "midi": 45,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C3v16.flac",
+      "gitBlobSha": "05391ccf3a7fd724920ffefda57eac91a935fc56",
+      "bytes": 1875350,
+      "midi": 48,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#3v16.flac",
+      "gitBlobSha": "916f03d03217bad5288b87a6a41be95e6bb95287",
+      "bytes": 1861439,
+      "midi": 51,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#3v16.flac",
+      "gitBlobSha": "3d4c1f7f8d23aaa94008e3816a55a2163ac991a1",
+      "bytes": 1815793,
+      "midi": 54,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A3v16.flac",
+      "gitBlobSha": "989751de51f2eea7bffd036ba866dcf356c11b5d",
+      "bytes": 1901195,
+      "midi": 57,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C4v16.flac",
+      "gitBlobSha": "0ab0b0700532f483468a0b299fd2902eaaa59599",
+      "bytes": 1772214,
+      "midi": 60,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#4v16.flac",
+      "gitBlobSha": "c0e3c6d245a66378d494373af7c62698e8af00c9",
+      "bytes": 1617165,
+      "midi": 63,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#4v16.flac",
+      "gitBlobSha": "de02ded96a34777dfa1b99853b5092d84524dbd3",
+      "bytes": 1554241,
+      "midi": 66,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A4v16.flac",
+      "gitBlobSha": "34afed4c9cc4554da71be6a115049b8866875836",
+      "bytes": 1602001,
+      "midi": 69,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C5v16.flac",
+      "gitBlobSha": "42c23f6132943738fd1ccadaae374e874adaf9c3",
+      "bytes": 1531778,
+      "midi": 72,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#5v16.flac",
+      "gitBlobSha": "1f93fb479a781441711d8e6e30b9fd7ef012104f",
+      "bytes": 1413841,
+      "midi": 75,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#5v16.flac",
+      "gitBlobSha": "61f7121d7256744cfad506c0854db648c8899018",
+      "bytes": 1258455,
+      "midi": 78,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A5v16.flac",
+      "gitBlobSha": "fce284749647ecde3c3ae7e62cb8c52b59482b2f",
+      "bytes": 1170434,
+      "midi": 81,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C6v16.flac",
+      "gitBlobSha": "d9a3c6e69c421f7ee92869a3a4a0577a02c7cb82",
+      "bytes": 730412,
+      "midi": 84,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#6v16.flac",
+      "gitBlobSha": "f3bd1f64826e585be71737d532b367ae1ef20434",
+      "bytes": 781652,
+      "midi": 87,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#6v16.flac",
+      "gitBlobSha": "e6727a162aea51395f22ad45e59796ca8edcbdb2",
+      "bytes": 701195,
+      "midi": 90,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A6v16.flac",
+      "gitBlobSha": "faa24d80d55bbe58b6a072eeae6e9bcdeadb6fca",
+      "bytes": 724195,
+      "midi": 93,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C7v16.flac",
+      "gitBlobSha": "bcff7eba0f3530f510e348b95920015a0ea92cb6",
+      "bytes": 462505,
+      "midi": 96,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/D#7v16.flac",
+      "gitBlobSha": "30e29eebf6e983aa02ee7b271e1a8ef4a7552257",
+      "bytes": 551221,
+      "midi": 99,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/F#7v16.flac",
+      "gitBlobSha": "926ea523daa2cdd1394baa6b9e2d9ea4265e4ecb",
+      "bytes": 565916,
+      "midi": 102,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/A7v16.flac",
+      "gitBlobSha": "350c68bbbf01c4febf26b6d80d93a6affc2e7d05",
+      "bytes": 384330,
+      "midi": 105,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "audio",
+      "path": "Samples/C8v16.flac",
+      "gitBlobSha": "19e96c9dc23a0a8618bab726de1ac606ba283e55",
+      "bytes": 421807,
+      "midi": 108,
+      "sourceLayer": 16,
+      "velocity": 124
+    },
+    {
+      "kind": "metadata",
+      "path": "LICENSE",
+      "gitBlobSha": "1a16e05564d2aaa880bbe9e506a0a0226d8742cc",
+      "bytes": 19467
+    },
+    {
+      "kind": "metadata",
+      "path": "README.md",
+      "gitBlobSha": "98a08b1e883461eee1090e460acecc1e517d33d4",
+      "bytes": 4980
+    },
+    {
+      "kind": "metadata",
+      "path": "Salamander Grand Piano V3.sfz",
+      "gitBlobSha": "1e657bf0b5410f8a138941b45810a07272fb9265",
+      "bytes": 2113
+    },
+    {
+      "kind": "metadata",
+      "path": "Data/notes.txt",
+      "gitBlobSha": "f0365e114cb270301c64f2e5490a87b4e2486f07",
+      "bytes": 1306
+    },
+    {
+      "kind": "metadata",
+      "path": "Data/region.txt",
+      "gitBlobSha": "197f15047820af6978b955d5fadf08b197bb7ad1",
+      "bytes": 3787
+    },
+    {
+      "kind": "metadata",
+      "path": "Data/vel_02.txt",
+      "gitBlobSha": "e3b6a368f836d23445a8a0a8b0782321b3f2bea5",
+      "bytes": 620
+    },
+    {
+      "kind": "metadata",
+      "path": "Data/vel_06.txt",
+      "gitBlobSha": "e838053b21675d3433e7e3f45ffc73735121c76c",
+      "bytes": 622
+    },
+    {
+      "kind": "metadata",
+      "path": "Data/vel_10.txt",
+      "gitBlobSha": "0a45b2ae384cf4e8965d5cdf650ca75b98c9d364",
+      "bytes": 622
+    },
+    {
+      "kind": "metadata",
+      "path": "Data/vel_16.txt",
+      "gitBlobSha": "14eee22593452d7f9d44735b3ca25ccd1104b0fc",
+      "bytes": 623
+    }
+  ]
+}

@@ -1,373 +1,248 @@
-/**
- * Original offline struck-string piano synthesis. No recordings or external assets.
- * The same PCM generator is used by Web Audio playback, offline rendering and WAV export.
- */
-export const PIANO_TONES = Object.freeze({
-  studio: {name: '原声钢琴', brightness: .66, decay: 1, hammer: 1},
-  soft: {name: '柔和钢琴', brightness: .36, decay: 1.12, hammer: .62},
-  bright: {name: '明亮钢琴', brightness: .93, decay: .9, hammer: 1.2},
+/** Offline multi-velocity recorded piano. Missing assets never fall back to synthesis. */
+export const PIANO_TONES=Object.freeze({
+  studio:{name:'原声钢琴',velocityScale:1,velocityOffset:0,filter:null},
+  soft:{name:'柔和钢琴',velocityScale:.88,velocityOffset:0,filter:'lowpass',frequency:6200,gain:0},
+  bright:{name:'明亮钢琴',velocityScale:1.04,velocityOffset:2,filter:'highshelf',frequency:2600,gain:2},
 });
+export const DEFAULT_PIANO_MANIFEST_URL=new URL('./assets/piano/manifest.json',import.meta.url).href;
+export const PIANO_CACHE_BYTES=64*1024*1024;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const number=(n,fallback)=>Number.isFinite(Number(n))?Number(n):fallback;
+const preset=name=>PIANO_TONES[name]||PIANO_TONES.studio;
+const call=(callback,payload)=>{if(typeof callback==='function')try{callback(payload);}catch(error){console.error('Piano callback:',error);}};
+const aborted=signal=>{if(signal?.aborted){const error=new Error('音色加载已取消。');error.name='AbortError';throw error;}};
+export const midiFrequency=midi=>440*2**((midi-69)/12);
+export const pianoReleaseDuration=midi=>clamp(.25-(midi-36)*.0018,.09,.28);
 
-const MAX_VOICES = 64;
-const CACHE_LIMIT = 24 * 1024 * 1024;
-const strikeCache = new Map();
-let cacheBytes = 0;
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-const number = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-const toneFor = name => PIANO_TONES[name] || PIANO_TONES.studio;
-export const midiFrequency = midi => 440 * 2 ** ((midi - 69) / 12);
-export const pianoReleaseDuration = midi => clamp(.25 - (midi - 36) * .0018, .09, .28);
-export const pianoNaturalDuration = (midi, tone = 'studio') =>
-  clamp((4.7 + (72 - midi) * .16) * toneFor(tone).decay, 2.5, 12.5);
-
-function normalizedNote(note = {}) {
-  if (!Number.isFinite(note.midi)) throw new TypeError('钢琴音高必须是有效的 MIDI 音符。');
-  const midi = clamp(Math.round(note.midi), 0, 127);
-  const start = Math.max(0, number(note.start, 0));
-  const duration = Math.max(.01, number(note.duration, .5));
-  const releaseTime = Math.max(start + duration, number(note.releaseTime, start + duration));
-  return {...note, midi, velocity: clamp(number(note.velocity, 80), 0, 127), start, duration, releaseTime};
+function normalizedNote(entry={}){
+  if(!Number.isFinite(entry.midi))throw new TypeError('钢琴音高必须是有效的 MIDI 音符。');
+  const midi=clamp(Math.round(entry.midi),0,127),start=Math.max(0,number(entry.start,0));
+  const duration=Math.max(.01,number(entry.duration,.5));
+  return {...entry,midi,start,duration,velocity:clamp(number(entry.velocity,80),0,127),releaseTime:Math.max(start+duration,number(entry.releaseTime,start+duration))};
+}
+export function playbackDuration(timeline={}){
+  return (timeline.notes||[]).reduce((end,entry)=>{const n=normalizedNote(entry);return Math.max(end,n.releaseTime+pianoReleaseDuration(n.midi));},Math.max(0,number(timeline.duration,0)));
 }
 
-function remember(key, samples) {
-  while (cacheBytes + samples.byteLength > CACHE_LIMIT && strikeCache.size) {
-    const first = strikeCache.keys().next().value;
-    cacheBytes -= strikeCache.get(first).byteLength;
-    strikeCache.delete(first);
-  }
-  if (samples.byteLength <= CACHE_LIMIT) {
-    strikeCache.set(key, samples);
-    cacheBytes += samples.byteLength;
-  }
-  return samples;
+export function validatePianoManifest(raw){
+  if(!raw||raw.version!==1||!Array.isArray(raw.velocityLayers)||!raw.velocityLayers.length)throw new Error('钢琴采样清单无效，请重新安装完整版本。');
+  const seen=new Set();
+  const velocityLayers=raw.velocityLayers.map(layer=>{
+    if(!Number.isInteger(layer.velocity)||layer.velocity<1||layer.velocity>127||seen.has(layer.velocity)||!Array.isArray(layer.samples)||!layer.samples.length)throw new Error('钢琴力度层清单无效。');
+    seen.add(layer.velocity);const roots=new Set();
+    const samples=layer.samples.map(sample=>{
+      if(!sample||!Number.isInteger(sample.midi)||sample.midi<0||sample.midi>127||roots.has(sample.midi)||typeof sample.file!=='string'||!sample.file||/^(?:[a-z]+:|\/)|\\|(?:^|\/)\.\.(?:\/|$)/i.test(sample.file)||!Number.isFinite(sample.duration)||sample.duration<=0)throw new Error('钢琴采样文件清单无效。');
+      roots.add(sample.midi);return {...sample};
+    }).sort((a,b)=>a.midi-b.midi);
+    return {...layer,samples};
+  }).sort((a,b)=>a.velocity-b.velocity);
+  return {...raw,velocityLayers};
 }
 
-/** Generate the free decay of one strike. Velocity changes both spectrum and loudness. */
-function struckString(midi, velocity, tone, sampleRate) {
-  const timbreBand = Math.round(velocity / 127 * 6);
-  const key = `${midi}/${timbreBand}/${tone}/${sampleRate}`;
-  if (strikeCache.has(key)) {
-    const cached = strikeCache.get(key);
-    strikeCache.delete(key);
-    strikeCache.set(key, cached);
-    return cached;
-  }
-  const preset = toneFor(tone);
-  const brightness = preset.brightness * (.42 + .58 * timbreBand / 6);
-  const frequency = midiFrequency(midi);
-  const naturalDuration = pianoNaturalDuration(midi, tone);
-  const frames = Math.ceil(naturalDuration * sampleRate);
-  const samples = new Float32Array(frames);
-  // Stiffer short strings have slightly stretched overtones; low strings have fewer unisons.
-  const stiffness = .000025 + .00013 * Math.sqrt(frequency / 261.626);
-  const partialCount = Math.min(16, Math.floor(sampleRate * .46 / frequency));
-  for (let partial = 1; partial <= partialCount; partial++) {
-    const hz = frequency * partial * Math.sqrt(1 + stiffness * partial * partial);
-    if (hz >= sampleRate * .46) break;
-    const amplitude = partial ** -1.28 * Math.exp(-partial * (.045 + (1 - brightness) * .26))
-      * (partial === 2 ? .92 : partial === 3 ? .76 : 1);
-    const decay = naturalDuration / (5.9 + (partial - 1) * (1.1 + .9 * (1 - brightness)));
-    const unisons = midi < 43 || partial > 5 ? 1 : midi < 67 ? 2 : 3;
-    for (let string = 0; string < unisons; string++) {
-      const cents = string === 0 ? 0 : string === 1 ? -1.7 - partial * .08 : 1.9 + partial * .06;
-      const angular = 2 * Math.PI * hz * 2 ** (cents / 1200) / sampleRate;
-      const sinDelta = Math.sin(angular);
-      const cosDelta = Math.cos(angular);
-      const attenuation = Math.exp(-1 / (decay * sampleRate));
-      let sine = 0;
-      let cosine = 1;
-      let gain = amplitude / unisons;
-      // A resonator recurrence avoids a trigonometric call for every sample on mobile.
-      for (let frame = 0; frame < frames; frame++) {
-        samples[frame] += sine * gain;
-        const nextSine = sine * cosDelta + cosine * sinDelta;
-        cosine = cosine * cosDelta - sine * sinDelta;
-        sine = nextSine;
-        gain *= attenuation;
-      }
-    }
-  }
-  // A seeded, band-limited hammer transient adds the initial felt/string contact.
-  let randomState = ((midi + 1) * 2654435761 + timbreBand * 97) >>> 0;
-  let lowNoise = 0;
-  const hammerFrames = Math.min(frames, Math.ceil(sampleRate * .065));
-  for (let frame = 0; frame < hammerFrames; frame++) {
-    randomState ^= randomState << 13;
-    randomState ^= randomState >>> 17;
-    randomState ^= randomState << 5;
-    const noise = ((randomState >>> 0) / 2147483648 - 1);
-    lowNoise += (.12 + .24 * brightness) * (noise - lowNoise);
-    const t = frame / sampleRate;
-    samples[frame] += (noise - lowNoise) * Math.exp(-t / .006)
-      * (.018 + brightness * .065) * preset.hammer;
-    samples[frame] += Math.sin(2 * Math.PI * frequency * .5 * t)
-      * Math.exp(-t / .014) * .035 * preset.hammer;
-  }
-  const attackFrames = Math.ceil(sampleRate * .0025);
-  const fadeFrames = Math.ceil(sampleRate * .08);
-  for (let frame = 0; frame < frames; frame++) {
-    // The very short attack and final taper make every rendered sample start/end at zero.
-    const attack = Math.min(1, frame / attackFrames);
-    const endFade = Math.min(1, (frames - 1 - frame) / fadeFrames);
-    samples[frame] *= attack * endFade;
-  }
-  return remember(key, samples);
+/** Equal-power interpolation of actual recordings; exact layer values use one file. */
+export function sampleLayersForVelocity(manifest,velocity){
+  const layers=manifest.velocityLayers,v=clamp(number(velocity,80),1,127);
+  if(v<=layers[0].velocity)return [{layer:layers[0],weight:1}];
+  if(v>=layers.at(-1).velocity)return [{layer:layers.at(-1),weight:1}];
+  const high=layers.findIndex(layer=>layer.velocity>=v),upper=layers[high],lower=layers[high-1];
+  if(v===upper.velocity)return [{layer:upper,weight:1}];
+  const ratio=(v-lower.velocity)/(upper.velocity-lower.velocity);
+  return [{layer:lower,weight:Math.cos(ratio*Math.PI/2)},{layer:upper,weight:Math.sin(ratio*Math.PI/2)}];
+}
+export function planSampleVoices(manifest,entry,{tone='studio'}={}){
+  const note=normalizedNote(entry);if(note.velocity<=0)return [];
+  const setting=preset(tone),velocity=clamp(note.velocity*setting.velocityScale+setting.velocityOffset,1,127);
+  const min=manifest.velocityLayers[0].velocity,max=manifest.velocityLayers.at(-1).velocity;
+  const edgeGain=velocity<min?(velocity/min)**.8:velocity>max?Math.min(1.12,(velocity/max)**.6):1;
+  return sampleLayersForVelocity(manifest,velocity).map(({layer,weight})=>{
+    const sample=layer.samples.reduce((best,s)=>Math.abs(s.midi-note.midi)<Math.abs(best.midi-note.midi)?s:best);
+    return {sample,layerVelocity:layer.velocity,weight,gain:weight*edgeGain,playbackRate:2**((note.midi-sample.midi)/12)};
+  });
 }
 
-/** Pure PCM helper. heldDuration includes pedal time; output is mono Float32Array. */
-export function synthesizePianoNote({midi, velocity = 80, tone = 'studio', sampleRate = 44100,
-  heldDuration = .5} = {}) {
-  const note = normalizedNote({midi, velocity});
-  sampleRate = clamp(Math.round(number(sampleRate, 44100)), 8000, 96000);
-  heldDuration = Math.max(.01, number(heldDuration, .5));
-  const raw = struckString(note.midi, note.velocity, tone, sampleRate);
-  const release = pianoReleaseDuration(note.midi);
-  const frames = Math.min(raw.length, Math.ceil((heldDuration + release) * sampleRate));
-  const samples = new Float32Array(frames);
-  const gain = .34 * (note.velocity / 127) ** 1.6;
-  const releaseStart = heldDuration * sampleRate;
-  const releaseFrames = release * sampleRate;
-  for (let frame = 0; frame < frames; frame++) {
-    const position = Math.max(0, (frame - releaseStart) / releaseFrames);
-    const damp = position === 0 ? 1 : Math.exp(-position * 8) * Math.max(0, 1 - position);
-    samples[frame] = raw[frame] * gain * damp;
+/** Decoded AudioBuffer LRU. Failed and cancelled fetch/decode operations can be retried. */
+export class PianoSampleLibrary {
+  constructor({manifestUrl=DEFAULT_PIANO_MANIFEST_URL,manifest,fetcher=(...args)=>fetch(...args),maxCacheBytes=PIANO_CACHE_BYTES}={}){
+    this.manifestUrl=String(manifestUrl);this.fetcher=fetcher;this.manifest=manifest?validatePianoManifest(manifest):null;
+    this.maxCacheBytes=Math.max(0,number(maxCacheBytes,PIANO_CACHE_BYTES));this.cache=new Map();this.pending=new Map();this.cacheBytes=0;
   }
-  return samples;
+  sampleUrl(sample){return new URL(sample.file,this.manifestUrl).href;}
+  key(context,sample){return `${context.sampleRate}:${this.sampleUrl(sample)}`;}
+  async loadManifest({signal}={}){
+    aborted(signal);if(this.manifest)return this.manifest;
+    const response=await this.fetcher(this.manifestUrl,{signal});aborted(signal);
+    if(!response.ok)throw new Error(`钢琴音色清单读取失败（${response.status}），请重试或重新安装完整版本。`);
+    const manifest=validatePianoManifest(await response.json());aborted(signal);this.manifest=manifest;return manifest;
+  }
+  get(context,sample){
+    const key=this.key(context,sample),entry=this.cache.get(key);if(!entry)return null;
+    this.cache.delete(key);this.cache.set(key,entry);return entry.buffer;
+  }
+  _remember(key,buffer){
+    const bytes=buffer.length*buffer.numberOfChannels*4;
+    if(this.cache.has(key)){this.cacheBytes-=this.cache.get(key).bytes;this.cache.delete(key);}
+    while(this.cacheBytes+bytes>this.maxCacheBytes&&this.cache.size){const oldest=this.cache.keys().next().value;this.cacheBytes-=this.cache.get(oldest).bytes;this.cache.delete(oldest);}
+    if(bytes<=this.maxCacheBytes){this.cache.set(key,{buffer,bytes});this.cacheBytes+=bytes;}
+    return buffer;
+  }
+  async load(context,sample,{signal}={}){
+    aborted(signal);const cached=this.get(context,sample);if(cached)return cached;
+    const key=this.key(context,sample),existing=this.pending.get(key);
+    if(existing&&!existing.signal?.aborted&&existing.signal===signal)return existing.promise;
+    const record={signal,promise:null};
+    record.promise=(async()=>{
+      try{
+        const response=await this.fetcher(this.sampleUrl(sample),{signal});aborted(signal);
+        if(!response.ok)throw new Error(`钢琴采样读取失败（${response.status}）：${sample.file}。请重试或重新安装完整版本。`);
+        const data=await response.arrayBuffer();aborted(signal);
+        let buffer;try{buffer=await context.decodeAudioData(data);}catch(error){aborted(signal);throw new Error(`钢琴采样解码失败：${sample.file}。请更新 Android System WebView 或重新安装。`);}
+        aborted(signal);if(!buffer?.length||!buffer.numberOfChannels)throw new Error(`钢琴采样没有可播放的音频：${sample.file}`);
+        return this._remember(key,buffer);
+      }finally{if(this.pending.get(key)===record)this.pending.delete(key);}
+    })();this.pending.set(key,record);return record.promise;
+  }
+  async prepare(context,parts,{signal,onLoading}={}){
+    const unique=[...new Map(parts.map(part=>[this.sampleUrl(part.sample),part.sample])).values()],buffers=new Map();
+    let loaded=0,cursor=0;call(onLoading,{loading:true,loaded,total:unique.length,progress:unique.length?0:1});
+    const worker=async()=>{while(cursor<unique.length){aborted(signal);const sample=unique[cursor++],buffer=await this.load(context,sample,{signal});buffers.set(this.sampleUrl(sample),buffer);loaded++;call(onLoading,{loading:true,loaded,total:unique.length,progress:loaded/unique.length});}};
+    try{await Promise.all(Array.from({length:Math.min(2,unique.length)},worker));aborted(signal);return buffers;}
+    finally{call(onLoading,{loading:false,loaded,total:unique.length,progress:unique.length?loaded/unique.length:1});}
+  }
 }
 
-const panForMidi = midi => clamp((midi - 64) / 150, -.28, .28);
-const softLimit = value => .98 * Math.tanh(1.35 * clamp(value, -1, 1));
-
-export function playbackDuration(timeline = {}) {
-  const lastRelease = (timeline.notes || []).reduce((end, entry) => {
-    const note = normalizedNote(entry);
-    return Math.max(end, note.releaseTime + pianoReleaseDuration(note.midi));
-  }, 0);
-  return Math.max(0, number(timeline.duration, 0), lastRelease);
+/** Preserve recorded stereo; the compressor only catches excessive voice sums. */
+export function createPianoOutput(context,{volume=.8,destination=context.destination}={}){
+  const input=context.createGain(),limiter=context.createDynamicsCompressor();
+  input.gain.value=clamp(number(volume,.8),0,1)*.72;
+  limiter.threshold.value=-5;limiter.knee.value=9;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.2;
+  input.connect(limiter);limiter.connect(destination);
+  return {input,limiter,disconnect(){input.disconnect();limiter.disconnect();}};
 }
 
-/** Pure offline mix; channels mirrors AudioBuffer.getChannelData(). */
-export function renderTimelinePCM(timeline, {sampleRate = 44100, tone = 'studio', volume = .8,
-  channels = 2} = {}) {
-  sampleRate = clamp(Math.round(number(sampleRate, 44100)), 8000, 96000);
-  volume = clamp(number(volume, .8), 0, 1);
-  channels = channels === 1 ? 1 : 2;
-  const duration = playbackDuration(timeline);
-  const length = Math.max(1, Math.ceil(duration * sampleRate));
-  if (length * channels * 4 > 256 * 1024 * 1024) {
-    throw new RangeError('离线导出的音频过长，请分段渲染。实时播放不受此限制。');
+/** Damping starts at key/pedal release, never at the undampered note duration. */
+export function createPianoVoice(context,{midi,prepared=[],tone='studio',startTime=context.currentTime,heldDuration=.5,destination=context.destination}={}){
+  if(!Number.isFinite(midi))throw new TypeError('钢琴音高必须是有效的 MIDI 音符。');
+  const releaseAt=startTime+Math.max(.01,heldDuration),releaseDuration=pianoReleaseDuration(midi),endTime=releaseAt+releaseDuration;
+  const setting=preset(tone),nodes=[],sources=[];let remaining=0,ended=false;
+  const voice={sources,nodes,endTime,onended:null,stop(at=context.currentTime){
+    if(ended)return;for(const {source,gain} of nodes){if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(at);else gain.gain.cancelScheduledValues(at);gain.gain.setTargetAtTime(0,at,.006);try{source.stop(at+.035);}catch{}}
+  }};
+  for(const part of prepared){
+    if(!part.buffer)throw new Error('钢琴采样尚未加载。');
+    const now=Math.max(startTime,context.currentTime),elapsed=Math.max(0,now-startTime),offset=elapsed*part.playbackRate;
+    if(now>=endTime||offset>=part.buffer.duration)continue;
+    const source=context.createBufferSource(),gain=context.createGain(),filter=setting.filter?context.createBiquadFilter():null;
+    source.buffer=part.buffer;source.playbackRate.value=part.playbackRate;source.loop=false;
+    // The files have natural decay; no guessed/artificial sustain loop is enabled.
+    if(filter){filter.type=setting.filter;filter.frequency.value=setting.frequency;filter.Q.value=.5;filter.gain.value=setting.gain;source.connect(filter);filter.connect(gain);}else source.connect(gain);
+    gain.connect(destination);const base=part.gain;
+    if(now<releaseAt){gain.gain.setValueAtTime(offset?base:0,now);if(!offset)gain.gain.linearRampToValueAtTime(base,Math.min(now+.002,releaseAt));gain.gain.setValueAtTime(base,releaseAt);}
+    else gain.gain.setValueAtTime(base*Math.exp(-6*(now-releaseAt)/releaseDuration),now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.000001,base*.0025),Math.max(now,endTime-.008));gain.gain.linearRampToValueAtTime(0,endTime);
+    source.onended=()=>{source.disconnect();gain.disconnect();filter?.disconnect();if(--remaining===0){ended=true;call(voice.onended);}};
+    nodes.push({source,gain,filter});sources.push(source);remaining++;source.start(now,offset);source.stop(endTime+.005);
   }
-  const output = Array.from({length: channels}, () => new Float32Array(length));
-  for (const entry of timeline.notes || []) {
-    const note = normalizedNote(entry);
-    const data = synthesizePianoNote({...note, sampleRate, tone, heldDuration: note.releaseTime - note.start});
-    const firstFrame = Math.round(note.start * sampleRate);
-    const pan = panForMidi(note.midi);
-    const gains = channels === 1 ? [1] : [Math.cos((pan + 1) * Math.PI / 4), Math.sin((pan + 1) * Math.PI / 4)];
-    for (let channel = 0; channel < channels; channel++) {
-      const target = output[channel];
-      for (let frame = 0; frame < data.length && firstFrame + frame < length; frame++) {
-        target[firstFrame + frame] += data[frame] * gains[channel];
-      }
-    }
-  }
-  for (const channel of output) {
-    for (let frame = 0; frame < length; frame++) channel[frame] = softLimit(channel[frame] * volume);
-  }
-  return {channels: output, sampleRate, duration, length};
+  if(!remaining)ended=true;return voice;
 }
 
-/** Web Audio output shared by realtime and OfflineAudioContext rendering. */
-export function createPianoOutput(context, {volume = .8, destination = context.destination} = {}) {
-  const input = context.createGain();
-  input.gain.value = clamp(number(volume, .8), 0, 1);
-  const limiter = context.createWaveShaper();
-  const curve = new Float32Array(4097);
-  for (let i = 0; i < curve.length; i++) curve[i] = softLimit(i / (curve.length - 1) * 2 - 1);
-  limiter.curve = curve;
-  limiter.oversample = '2x';
-  input.connect(limiter);
-  limiter.connect(destination);
-  return {input, limiter, disconnect() {input.disconnect(); limiter.disconnect();}};
-}
+function prepareNotes(manifest,timeline,tone){return (timeline.notes||[]).map(normalizedNote).filter(n=>n.velocity>0).sort((a,b)=>a.start-b.start).map(note=>({...note,parts:planSampleVoices(manifest,note,{tone})}));}
+const preparedParts=(library,context,note,buffers)=>note.parts.map(part=>({...part,buffer:buffers?.get(library.sampleUrl(part.sample))||library.get(context,part.sample)}));
 
-/** Schedule one generated strike. Works with AudioContext and OfflineAudioContext. */
-export function createPianoVoice(context, {midi, velocity = 80, tone = 'studio',
-  startTime = context.currentTime, heldDuration = .5, destination = context.destination} = {}) {
-  const samples = synthesizePianoNote({midi, velocity, tone, sampleRate: context.sampleRate, heldDuration});
-  const buffer = context.createBuffer(1, samples.length, context.sampleRate);
-  buffer.copyToChannel(samples, 0);
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  const gain = context.createGain();
-  const panner = context.createStereoPanner ? context.createStereoPanner() : context.createGain();
-  if (panner.pan) panner.pan.value = panForMidi(midi);
-  source.connect(gain);
-  gain.connect(panner);
-  panner.connect(destination);
-  let ended = false;
-  const voice = {source, gain, endTime: startTime + samples.length / context.sampleRate, onended: null,
-    stop(at = context.currentTime) {
-      if (ended) return;
-      gain.gain.cancelScheduledValues(at);
-      gain.gain.setValueAtTime(1, at);
-      gain.gain.linearRampToValueAtTime(0, at + .018);
-      try {source.stop(at + .02);} catch { /* An already-ended source needs no further stop. */ }
-    },
-  };
-  source.onended = () => {
-    ended = true;
-    source.disconnect(); gain.disconnect(); panner.disconnect();
-    if (voice.onended) voice.onended();
-  };
-  const offset = Math.max(0, context.currentTime - startTime);
-  if (offset >= samples.length / context.sampleRate) {
-    source.disconnect(); gain.disconnect(); panner.disconnect(); ended = true;
-  } else source.start(Math.max(startTime, context.currentTime), offset);
-  return voice;
-}
-
-/** Schedule an entire timeline into a caller-owned offline context, then render it. */
-export async function renderTimelineOffline(context, timeline, {tone = 'studio', volume = .8} = {}) {
-  const output = createPianoOutput(context, {volume});
-  for (const entry of timeline.notes || []) {
-    const note = normalizedNote(entry);
-    createPianoVoice(context, {...note, tone, startTime: note.start,
-      heldDuration: note.releaseTime - note.start, destination: output.input});
-  }
-  return context.startRendering();
-}
-
-function call(callback, payload) {
-  if (typeof callback === 'function') {
-    try {callback(payload);} catch (error) {console.error('Piano callback:', error);}
-  }
+/** OfflineAudioContext renders exactly the same recordings/envelopes as live playback. */
+export async function renderTimelineOffline(context,timeline,{tone='studio',volume=.8,manifestUrl=DEFAULT_PIANO_MANIFEST_URL,manifest,fetcher,signal,onLoading,library}={}){
+  if((context.length||0)*(context.numberOfChannels||2)*4>256*1024*1024)throw new RangeError('离线音频过长，请分段渲染。');
+  library=library||new PianoSampleLibrary({manifestUrl,manifest,fetcher});
+  const validated=await library.loadManifest({signal}),notes=prepareNotes(validated,timeline,tone);
+  const used=new Map(notes.flatMap(note=>note.parts).map(part=>[library.sampleUrl(part.sample),part.sample]));
+  if([...used.values()].reduce((sum,sample)=>sum+sample.duration*context.sampleRate*2*4,0)>library.maxCacheBytes)throw new RangeError('离线渲染需要的钢琴采样超过内存预算，请按较短乐句分段渲染。实时播放支持分窗加载。');
+  const buffers=await library.prepare(context,notes.flatMap(n=>n.parts),{signal,onLoading});aborted(signal);
+  const output=createPianoOutput(context,{volume});
+  for(const note of notes)createPianoVoice(context,{...note,tone,startTime:note.start,heldDuration:note.releaseTime-note.start,prepared:preparedParts(library,context,note,buffers),destination:output.input});
+  const result=await context.startRendering();output.disconnect();aborted(signal);return result;
 }
 
 export class PianoPlayer {
-  constructor({onProgress, onState} = {}) {
-    this.onProgress = onProgress;
-    this.onState = onState;
-    this._volume = .8;
-    this._playing = false;
-    this._generation = 0;
-    this._voices = new Set();
-    this._context = null;
-    this._timer = null;
-    this._hidden = () => {if (typeof document !== 'undefined' && document.hidden) this.stop();};
-    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this._hidden);
-    if (typeof window !== 'undefined') window.addEventListener('pagehide', () => this.stop());
+  constructor({onProgress,onState,onLoading,onError,manifestUrl,manifest,fetcher,maxCacheBytes}={}){
+    Object.assign(this,{onProgress,onState,onLoading,onError});this._library=new PianoSampleLibrary({manifestUrl,manifest,fetcher,maxCacheBytes});
+    this._volume=.8;this._playing=false;this._loading=false;this._buffering=false;this._generation=0;this._voices=new Set();this._context=null;this._timer=null;this._controller=null;this._deadlines=new Set();
+    if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});if(typeof window!=='undefined')window.addEventListener('pagehide',()=>this.stop());
   }
-
-  get isPlaying() {return this._playing;}
-
-  async _ready() {
-    if (!this._context || this._context.state === 'closed') {
-      const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (!AudioContextClass) throw new Error('当前系统不支持音频播放，请更新 Android System WebView。');
-      this._context = new AudioContextClass({latencyHint: 'interactive'});
-      this._output = createPianoOutput(this._context, {volume: this._volume});
-      this._context.onstatechange = () => {
-        if (this._context.state !== 'running' && (this._playing || this._voices.size)) this.stop();
+  get isPlaying(){return this._playing;}
+  async _ready(){
+    if(!this._context||this._context.state==='closed'){
+      const AudioContextClass=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AudioContextClass)throw new Error('当前系统不支持音频播放，请更新 Android System WebView。');
+      this._context=new AudioContextClass({latencyHint:'interactive'});this._output=createPianoOutput(this._context,{volume:this._volume});
+      this._context.onstatechange=()=>{if(this._context.state!=='running'&&!this._buffering&&(this._playing||this._voices.size))this.stop();};
+    }
+    // Called before sample-fetch awaits, while the original user gesture is active.
+    await this._context.resume();if(this._context.state!=='running')throw new Error('音频未能启动，请再次点击播放。');return this._context;
+  }
+  setVolume(value){this._volume=clamp(number(value,.8),0,1);if(this._context&&this._output)this._output.input.gain.setTargetAtTime(this._volume*.72,this._context.currentTime,.012);}
+  _addVoice(note,startTime,tone,prepared){
+    const voice=createPianoVoice(this._context,{...note,tone,startTime,heldDuration:note.releaseTime-note.start,prepared,destination:this._output.input});
+    if(voice.sources.length){this._voices.add(voice);voice.onended=()=>this._voices.delete(voice);}return voice;
+  }
+  async play(timeline,{tone='studio',volume=.8}={}){
+    this.stop();const generation=++this._generation,controller=new AbortController();this._controller=controller;const signal=controller.signal;this.setVolume(volume);
+    const report=payload=>{if(generation===this._generation)call(this.onLoading,payload);};
+    const preliminary=(timeline.notes||[]).map(normalizedNote).filter(n=>n.velocity>0),duration=playbackDuration({...timeline,notes:preliminary});
+    if(!preliminary.length){call(this.onProgress,{time:0,duration,activeIds:[]});call(this.onState,'ended');return;}
+    this._loading=true;
+    try{
+      const context=await this._ready();aborted(signal);report({loading:true,loaded:0,total:0,progress:0});
+      const manifest=await this._library.loadManifest({signal}),notes=prepareNotes(manifest,{notes:preliminary},tone);
+      const unique=new Map(notes.flatMap(n=>n.parts).map(p=>[this._library.sampleUrl(p.sample),p]));
+      const estimate=[...unique.values()].reduce((sum,p)=>sum+p.sample.duration*context.sampleRate*2*4,0);
+      let initial=notes;
+      if(estimate>this._library.maxCacheBytes*.85){
+        const budget=this._library.maxCacheBytes*.65,seen=new Set();let size=0;
+        initial=notes.filter(n=>n.start<=notes[0].start+2).filter(n=>{const fresh=n.parts.filter(p=>!seen.has(this._library.sampleUrl(p.sample))),bytes=fresh.reduce((sum,p)=>sum+p.sample.duration*context.sampleRate*2*4,0);if(size&&size+bytes>budget)return false;fresh.forEach(p=>seen.add(this._library.sampleUrl(p.sample)));size+=bytes;return true;});
+      }
+      // Do not retain this returned buffer map for the lifetime of the piece.
+      await this._library.prepare(context,initial.flatMap(n=>n.parts),{signal,onLoading:report});aborted(signal);if(generation!==this._generation)return;
+      this._loading=false;this._playing=true;const origin=context.currentTime+.12;let cursor=0,prefetching=false;const waiting=new Map();call(this.onState,'playing');
+      const fail=error=>{if(error.name!=='AbortError'&&generation===this._generation){this.stop();call(this.onState,'error');call(this.onError,error);call(this.onLoading,{loading:false,error:error.message,loaded:0,total:0,progress:0});}};
+      const pauseForBuffers=async()=>{
+        if(this._buffering||generation!==this._generation||!waiting.size)return;
+        this._buffering=true;call(this.onLoading,{loading:true,buffering:true,loaded:0,total:waiting.size,progress:0});
+        try{await context.suspend();await Promise.all([...waiting.values()]);aborted(signal);if(generation===this._generation&&this._playing)await context.resume();}
+        catch(error){fail(error);}finally{if(generation===this._generation){this._buffering=false;call(this.onLoading,{loading:false,buffering:true,loaded:0,total:0,progress:1});}}
       };
-    }
-    await this._context.resume();
-    if (this._context.state !== 'running') throw new Error('音频未能启动，请再次点击播放。');
-    return this._context;
-  }
-
-  setVolume(value) {
-    this._volume = clamp(number(value, .8), 0, 1);
-    if (this._context && this._output) {
-      this._output.input.gain.setTargetAtTime(this._volume, this._context.currentTime, .012);
-    }
-  }
-
-  _addVoice(note, startTime, tone) {
-    if (this._voices.size >= MAX_VOICES) {
-      const oldest = this._voices.values().next().value;
-      oldest.stop();
-      this._voices.delete(oldest);
-    }
-    const voice = createPianoVoice(this._context, {...note, tone, startTime,
-      heldDuration: note.releaseTime - note.start, destination: this._output.input});
-    this._voices.add(voice);
-    voice.onended = () => this._voices.delete(voice);
-    return voice;
-  }
-
-  async play(timeline, {tone = 'studio', volume = .8} = {}) {
-    this.stop();
-    const generation = ++this._generation;
-    this.setVolume(volume);
-    const notes = (timeline.notes || []).map(normalizedNote).sort((a, b) => a.start - b.start);
-    const duration = playbackDuration({...timeline, notes});
-    if (!notes.length || duration === 0) {
-      call(this.onProgress, {time: 0, duration, activeIds: []});
-      call(this.onState, 'ended');
-      return;
-    }
-    const context = await this._ready();
-    if (generation !== this._generation) return;
-    // Warm the complete first chord before starting the clock, including dense piano chords.
-    // Yield periodically so a slow phone can still process a user's Stop/Back action.
-    const firstWindow = notes.filter(note => note.start <= notes[0].start + .22);
-    for (let index = 0; index < firstWindow.length; index++) {
-      const note = firstWindow[index];
-      struckString(note.midi, note.velocity, tone, context.sampleRate);
-      if (index % 4 === 3) {
-        await new Promise(resolve => setTimeout(resolve, 0));
-        if (generation !== this._generation) return;
-      }
-    }
-    if (generation !== this._generation) return;
-    let cursor = 0;
-    const origin = context.currentTime + .12;
-    this._playing = true;
-    call(this.onState, 'playing');
-    const tick = () => {
-      if (!this._playing || generation !== this._generation) return;
-      const time = Math.max(0, context.currentTime - origin);
-      while (cursor < notes.length && notes[cursor].start <= time + .22) {
-        const note = notes[cursor++];
-        this._addVoice(note, origin + note.start, tone);
-      }
-      const activeIds = [];
-      for (const note of notes) {
-        if (note.start <= time && time < note.start + note.duration) {
-          for (const id of note.eventIds || [note.id]) if (id != null && !activeIds.includes(id)) activeIds.push(id);
+      const background=async time=>{
+        if(prefetching)return;prefetching=true;
+        try{for(const n of notes){if(n.start<time+.2||n.start>time+3)continue;for(const part of n.parts){await this._library.load(context,part.sample,{signal});aborted(signal);}}}catch(error){fail(error);}finally{prefetching=false;}
+      };
+      const schedule=async note=>{
+        let prepared=preparedParts(this._library,context,note);
+        if(prepared.some(part=>!part.buffer)){
+          const loading=this._library.prepare(context,note.parts,{signal});waiting.set(note,loading);
+          const deadline=setTimeout(()=>{this._deadlines.delete(deadline);if(waiting.has(note))pauseForBuffers();},Math.max(0,(origin+note.start-context.currentTime-.08)*1000));this._deadlines.add(deadline);
+          try{const buffers=await loading;aborted(signal);prepared=preparedParts(this._library,context,note,buffers);}finally{waiting.delete(note);clearTimeout(deadline);this._deadlines.delete(deadline);}
         }
-      }
-      call(this.onProgress, {time: Math.min(time, duration), duration, activeIds});
-      if (time >= duration) {
-        clearInterval(this._timer);
-        this._timer = null;
-        this._playing = false;
-        call(this.onProgress, {time: duration, duration, activeIds: []});
-        call(this.onState, 'ended');
-      }
-    };
-    tick();
-    this._timer = setInterval(tick, 40);
+        if(generation===this._generation&&this._playing){
+          if(context.currentTime>origin+note.start+.035)throw new Error('钢琴采样准备未能及时完成，请停止后重试；已准备的音色会保留在缓存中。');
+          this._addVoice(note,origin+note.start,tone,prepared);
+        }
+      };
+      const tick=()=>{
+        if(!this._playing||generation!==this._generation)return;const time=Math.max(0,context.currentTime-origin);
+        while(cursor<notes.length&&notes[cursor].start<=time+.45)schedule(notes[cursor++]).catch(fail);background(time);
+        const activeIds=[];for(const note of notes)if(note.start<=time&&time<note.start+note.duration)for(const id of note.eventIds||[note.id])if(id!=null&&!activeIds.includes(id))activeIds.push(id);
+        call(this.onProgress,{time:Math.min(time,duration),duration,activeIds});
+        if(time>=duration){clearInterval(this._timer);this._timer=null;this._playing=false;call(this.onProgress,{time:duration,duration,activeIds:[]});call(this.onState,'ended');}
+      };tick();this._timer=setInterval(tick,35);
+    }catch(error){if(error.name==='AbortError'||generation!==this._generation)return;this.stop();throw error;}
+    finally{if(generation===this._generation)this._loading=false;}
   }
-
-  stop() {
-    ++this._generation;
-    const wasActive = this._playing || this._voices.size > 0;
-    this._playing = false;
-    clearInterval(this._timer);
-    this._timer = null;
-    for (const voice of this._voices) voice.stop();
-    this._voices.clear();
-    if (wasActive) call(this.onState, 'stopped');
+  stop(){
+    ++this._generation;this._controller?.abort();this._controller=null;const wasActive=this._playing||this._loading||this._voices.size>0;
+    this._playing=false;this._loading=false;this._buffering=false;clearInterval(this._timer);this._timer=null;for(const timer of this._deadlines)clearTimeout(timer);this._deadlines.clear();for(const voice of this._voices)voice.stop();this._voices.clear();
+    if(wasActive){call(this.onLoading,{loading:false,loaded:0,total:0,progress:0,cancelled:true});call(this.onState,'stopped');}
   }
-
-  async audition({midi, velocity = 80, tone = 'studio'} = {}) {
-    const generation = this._generation;
-    const context = await this._ready();
-    if (generation !== this._generation || this._playing) return;
-    const note = normalizedNote({midi, velocity, duration: .28});
-    struckString(note.midi, note.velocity, tone, context.sampleRate);
-    this._addVoice(note, context.currentTime + .02, tone);
+  async audition({midi,velocity=80,tone='studio'}={}){
+    if(this._playing)return;this.stop();const generation=++this._generation,controller=new AbortController();this._controller=controller;this._loading=true;
+    const report=payload=>{if(generation===this._generation)call(this.onLoading,payload);};
+    try{const context=await this._ready(),signal=controller.signal;aborted(signal);report({loading:true,loaded:0,total:0,progress:0});const manifest=await this._library.loadManifest({signal}),note=normalizedNote({midi,velocity,duration:.4});note.parts=planSampleVoices(manifest,note,{tone});const buffers=await this._library.prepare(context,note.parts,{signal,onLoading:report});aborted(signal);if(generation===this._generation)this._addVoice(note,context.currentTime+.02,tone,preparedParts(this._library,context,note,buffers));}
+    catch(error){if(error.name!=='AbortError'&&generation===this._generation)throw error;}finally{if(generation===this._generation)this._loading=false;}
   }
 }

@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "name": "Salamander Grand Piano v3 · Mobile",
+  "author": "Alexander Holm",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "source": "https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404",
+  "sampleRate": 32000,
+  "channels": 1,
+  "encoding": "MP3 CBR 96 kbps",
+  "velocityLayers": [
+    {
+      "velocity": 30,
+      "sourceLayer": 2,
+      "samples": [
+        {
+          "midi": 21,
+          "file": "v2/021.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 24,
+          "file": "v2/024.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 27,
+          "file": "v2/027.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 30,
+          "file": "v2/030.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 33,
+          "file": "v2/033.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 36,
+          "file": "v2/036.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 39,
+          "file": "v2/039.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 42,
+          "file": "v2/042.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 45,
+          "file": "v2/045.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 48,
+          "file": "v2/048.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 51,
+          "file": "v2/051.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 54,
+          "file": "v2/054.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 57,
+          "file": "v2/057.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 60,
+          "file": "v2/060.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 63,
+          "file": "v2/063.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 66,
+          "file": "v2/066.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 69,
+          "file": "v2/069.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 72,
+          "file": "v2/072.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 75,
+          "file": "v2/075.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 78,
+          "file": "v2/078.mp3",
+          "duration": 11.330208
+        },
+        {
+          "midi": 81,
+          "file": "v2/081.mp3",
+          "duration": 6.843021
+        },
+        {
+          "midi": 84,
+          "file": "v2/084.mp3",
+          "duration": 4.895396
+        },
+        {
+          "midi": 87,
+          "file": "v2/087.mp3",
+          "duration": 6.691042
+        },
+        {
+          "midi": 90,
+          "file": "v2/090.mp3",
+          "duration": 4.342229
+        },
+        {
+          "midi": 93,
+          "file": "v2/093.mp3",
+          "duration": 5.844208
+        },
+        {
+          "midi": 96,
+          "file": "v2/096.mp3",
+          "duration": 4.141021
+        },
+        {
+          "midi": 99,
+          "file": "v2/099.mp3",
+          "duration": 5.093458
+        },
+        {
+          "midi": 102,
+          "file": "v2/102.mp3",
+          "duration": 4.548688
+        },
+        {
+          "midi": 105,
+          "file": "v2/105.mp3",
+          "duration": 3.539792
+        },
+        {
+          "midi": 108,
+          "file": "v2/108.mp3",
+          "duration": 3.23225
+        }
+      ]
+    },
+    {
+      "velocity": 49,
+      "sourceLayer": 6,
+      "samples": [
+        {
+          "midi": 21,
+          "file": "v6/021.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 24,
+          "file": "v6/024.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 27,
+          "file": "v6/027.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 30,
+          "file": "v6/030.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 33,
+          "file": "v6/033.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 36,
+          "file": "v6/036.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 39,
+          "file": "v6/039.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 42,
+          "file": "v6/042.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 45,
+          "file": "v6/045.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 48,
+          "file": "v6/048.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 51,
+          "file": "v6/051.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 54,
+          "file": "v6/054.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 57,
+          "file": "v6/057.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 60,
+          "file": "v6/060.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 63,
+          "file": "v6/063.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 66,
+          "file": "v6/066.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 69,
+          "file": "v6/069.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 72,
+          "file": "v6/072.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 75,
+          "file": "v6/075.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 78,
+          "file": "v6/078.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 81,
+          "file": "v6/081.mp3",
+          "duration": 9.817958
+        },
+        {
+          "midi": 84,
+          "file": "v6/084.mp3",
+          "duration": 5.989667
+        },
+        {
+          "midi": 87,
+          "file": "v6/087.mp3",
+          "duration": 6.498167
+        },
+        {
+          "midi": 90,
+          "file": "v6/090.mp3",
+          "duration": 6.014375
+        },
+        {
+          "midi": 93,
+          "file": "v6/093.mp3",
+          "duration": 6.601021
+        },
+        {
+          "midi": 96,
+          "file": "v6/096.mp3",
+          "duration": 4.197833
+        },
+        {
+          "midi": 99,
+          "file": "v6/099.mp3",
+          "duration": 4.687958
+        },
+        {
+          "midi": 102,
+          "file": "v6/102.mp3",
+          "duration": 4.536583
+        },
+        {
+          "midi": 105,
+          "file": "v6/105.mp3",
+          "duration": 3.759583
+        },
+        {
+          "midi": 108,
+          "file": "v6/108.mp3",
+          "duration": 3.660771
+        }
+      ]
+    },
+    {
+      "velocity": 77,
+      "sourceLayer": 10,
+      "samples": [
+        {
+          "midi": 21,
+          "file": "v10/021.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 24,
+          "file": "v10/024.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 27,
+          "file": "v10/027.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 30,
+          "file": "v10/030.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 33,
+          "file": "v10/033.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 36,
+          "file": "v10/036.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 39,
+          "file": "v10/039.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 42,
+          "file": "v10/042.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 45,
+          "file": "v10/045.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 48,
+          "file": "v10/048.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 51,
+          "file": "v10/051.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 54,
+          "file": "v10/054.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 57,
+          "file": "v10/057.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 60,
+          "file": "v10/060.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 63,
+          "file": "v10/063.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 66,
+          "file": "v10/066.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 69,
+          "file": "v10/069.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 72,
+          "file": "v10/072.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 75,
+          "file": "v10/075.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 78,
+          "file": "v10/078.mp3",
+          "duration": 11.642458
+        },
+        {
+          "midi": 81,
+          "file": "v10/081.mp3",
+          "duration": 10.559021
+        },
+        {
+          "midi": 84,
+          "file": "v10/084.mp3",
+          "duration": 6.06875
+        },
+        {
+          "midi": 87,
+          "file": "v10/087.mp3",
+          "duration": 6.666563
+        },
+        {
+          "midi": 90,
+          "file": "v10/090.mp3",
+          "duration": 6.15775
+        },
+        {
+          "midi": 93,
+          "file": "v10/093.mp3",
+          "duration": 6.749104
+        },
+        {
+          "midi": 96,
+          "file": "v10/096.mp3",
+          "duration": 4.534688
+        },
+        {
+          "midi": 99,
+          "file": "v10/099.mp3",
+          "duration": 4.864958
+        },
+        {
+          "midi": 102,
+          "file": "v10/102.mp3",
+          "duration": 4.733688
+        },
+        {
+          "midi": 105,
+          "file": "v10/105.mp3",
+          "duration": 3.862063
+        },
+        {
+          "midi": 108,
+          "file": "v10/108.mp3",
+          "duration": 3.715479
+        }
+      ]
+    },
+    {
+      "velocity": 124,
+      "sourceLayer": 16,
+      "samples": [
+        {
+          "midi": 21,
+          "file": "v16/021.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 24,
+          "file": "v16/024.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 27,
+          "file": "v16/027.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 30,
+          "file": "v16/030.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 33,
+          "file": "v16/033.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 36,
+          "file": "v16/036.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 39,
+          "file": "v16/039.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 42,
+          "file": "v16/042.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 45,
+          "file": "v16/045.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 48,
+          "file": "v16/048.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 51,
+          "file": "v16/051.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 54,
+          "file": "v16/054.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 57,
+          "file": "v16/057.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 60,
+          "file": "v16/060.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 63,
+          "file": "v16/063.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 66,
+          "file": "v16/066.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 69,
+          "file": "v16/069.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 72,
+          "file": "v16/072.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 75,
+          "file": "v16/075.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 78,
+          "file": "v16/078.mp3",
+          "duration": 12
+        },
+        {
+          "midi": 81,
+          "file": "v16/081.mp3",
+          "duration": 10.575354
+        },
+        {
+          "midi": 84,
+          "file": "v16/084.mp3",
+          "duration": 6.196083
+        },
+        {
+          "midi": 87,
+          "file": "v16/087.mp3",
+          "duration": 6.455313
+        },
+        {
+          "midi": 90,
+          "file": "v16/090.mp3",
+          "duration": 5.987479
+        },
+        {
+          "midi": 93,
+          "file": "v16/093.mp3",
+          "duration": 6.836875
+        },
+        {
+          "midi": 96,
+          "file": "v16/096.mp3",
+          "duration": 4.365396
+        },
+        {
+          "midi": 99,
+          "file": "v16/099.mp3",
+          "duration": 5.126229
+        },
+        {
+          "midi": 102,
+          "file": "v16/102.mp3",
+          "duration": 4.511042
+        },
+        {
+          "midi": 105,
+          "file": "v16/105.mp3",
+          "duration": 3.5595
+        },
+        {
+          "midi": 108,
+          "file": "v16/108.mp3",
+          "duration": 3.644313
+        }
+      ]
+    }
+  ]
+}

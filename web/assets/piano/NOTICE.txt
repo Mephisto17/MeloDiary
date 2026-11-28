@@ -1,0 +1,16 @@
+Salamander Grand Piano v3 - MeloDiary mobile edition
+
+Original piano recordings by Alexander Holm.
+Instrument: Yamaha C5.
+Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0).
+https://creativecommons.org/licenses/by/3.0/
+Full legal text is included in LICENSE.
+
+Source: https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404
+Original collection: https://archive.org/details/SalamanderGrandPianoV3
+SFZ remapping by kinwie (used to identify the original sample and velocity mapping).
+
+Modifications for MeloDiary: selected 4 of 16 velocity layers (v2/v6/v10/v16) and 30 minor-third root keys per layer; downmixed stereo to mono; resampled 48 kHz to 32 kHz with libswresample (64-tap filter); encoded MP3 CBR 96 kbps; kept up to 12 seconds of each original note with a final 250 ms fade. Original relative sample dynamics were preserved; no per-note loudness normalization. No attack-only cuts, loops, or generated tail extensions.
+
+provenance.json records exact source/download and converted SHA-256 hashes. scripts/prepare-piano-assets.mjs reproduces this subset using scripts/piano-sources.json.
+This adaptation is not endorsed by the original creators or Yamaha.
